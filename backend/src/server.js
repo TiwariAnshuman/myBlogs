@@ -1,10 +1,14 @@
 
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import dotenv from "dotenv";
 
 import connectDB from "./config/db.js";
+import { getClientOrigins } from "./config/clientOrigins.js";
+import { validateAuthConfig } from "./config/auth.js";
+import authRoutes from "./routes/authRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import tagRoutes from "./routes/tagRoutes.js";
 import articleRoutes from "./routes/articleRoutes.js";
@@ -16,10 +20,7 @@ import errorMiddleware, {
 dotenv.config();
 
 const app = express();
-const clientOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const clientOrigins = getClientOrigins();
 
 app.use(helmet());
 
@@ -30,6 +31,7 @@ app.use(
   })
 );
 
+app.use(cookieParser());
 app.use(express.json({ limit: "2mb" }));
 
 // Health check route
@@ -40,6 +42,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/tags", tagRoutes);
 app.use("/api/articles", articleRoutes);
@@ -57,6 +60,7 @@ const HOST =
 // Connect database before starting server
 const startServer = async () => {
   try {
+    validateAuthConfig();
     await connectDB();
 
     app.listen(PORT, HOST, () => {

@@ -1,7 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   BrowserRouter,
+  Navigate,
+  Outlet,
   Routes,
   Route,
   useSearchParams,
@@ -25,6 +27,25 @@ import ArticleCard from "./components/ui/ArticleCard";
 import ApiStatus from "./components/ui/ApiStatus";
 import Pagination from "./components/ui/Pagination";
 import { getApiErrorMessage, getArticles } from "./api";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminLayout from "./components/admin/AdminLayout";
+import Login from "./pages/admin/Login";
+import Dashboard from "./pages/admin/Dashboard";
+import AdminArticlesPage from "./pages/admin/Articles.jsx";
+import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
+import Categories from "./pages/admin/Categories.jsx";
+import Tags from "./pages/admin/Tags.jsx";
+
+const ArticleEditor = lazy(() => import("./pages/admin/ArticleEditor.jsx"));
+const ArticlePreview = lazy(() => import("./pages/admin/ArticlePreview.jsx"));
+
+function AdminEditorFallback() {
+  return (
+    <div role="status" className="animate-pulse border border-border bg-white p-8 text-sm text-muted">
+      Opening the writing desk…
+    </div>
+  );
+}
 
 // HOME PAGE
 function Home() {
@@ -259,28 +280,90 @@ function About() {
   );
 }
 
+function PublicLayout() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <div className="flex-1">
+        <Outlet />
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
 // MAIN APP
 function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
-        <Navbar />
-
-        <div className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/articles" element={<Articles />} />
-            <Route path="/articles/:slug" element={<ArticleDetail />} />
-            <Route path="/category/:category" element={<CategoryPage />} />
-            <Route path="/search" element={<SearchPage />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/404" element={<NotFoundPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </div>
-
-        <Footer />
-      </div>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/articles" element={<Articles />} />
+          <Route path="/articles/:slug" element={<ArticleDetail />} />
+          <Route path="/category/:category" element={<CategoryPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/404" element={<NotFoundPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        <Route path="/admin/login" element={<Login />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="articles" element={<AdminArticlesPage />} />
+          <Route
+            path="articles/new"
+            element={
+              <Suspense fallback={<AdminEditorFallback />}>
+                <ArticleEditor />
+              </Suspense>
+            }
+          />
+          <Route
+            path="articles/new/preview"
+            element={
+              <Suspense fallback={<AdminEditorFallback />}>
+                <ArticlePreview />
+              </Suspense>
+            }
+          />
+          <Route
+            path="articles/:articleId/edit"
+            element={
+              <Suspense fallback={<AdminEditorFallback />}>
+                <ArticleEditor />
+              </Suspense>
+            }
+          />
+          <Route
+            path="articles/:articleId/preview"
+            element={
+              <Suspense fallback={<AdminEditorFallback />}>
+                <ArticlePreview />
+              </Suspense>
+            }
+          />
+          <Route path="categories" element={<Categories />} />
+          <Route path="tags" element={<Tags />} />
+          <Route
+            path="*"
+            element={
+              <AdminPlaceholder
+                title="Page not found"
+                description="This admin page has not been created."
+              />
+            }
+          />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

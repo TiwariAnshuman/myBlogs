@@ -7,19 +7,20 @@ import {
   getCategoryById,
   updateCategory,
 } from "../controllers/categoryController.js";
-import developmentOnlyGuard from "../middleware/developmentOnlyGuard.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import csrfMiddleware from "../middleware/csrfMiddleware.js";
 
 const router = Router();
 
 router
   .route("/")
-  .post(developmentOnlyGuard, createCategory)
+  .post(authMiddleware, csrfMiddleware, createCategory)
   .get(getCategories);
 
 router
   .route("/:id")
   .get(getCategoryById)
-  .patch(developmentOnlyGuard, updateCategory)
-  .delete(developmentOnlyGuard, deleteCategory);
+  .patch(authMiddleware, csrfMiddleware, updateCategory)
+  .delete(authMiddleware, csrfMiddleware, deleteCategory);
 
 export default router;

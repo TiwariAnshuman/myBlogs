@@ -7,6 +7,7 @@ import CategoryBadge from "../components/ui/CategoryBadge";
 import ArticleMeta from "../components/ui/ArticleMeta";
 import ApiStatus from "../components/ui/ApiStatus";
 import ArticleContent from "../components/article/ArticleContent";
+import { isSafeContentUrl } from "../utils/isSafeContentUrl.js";
 import { getApiErrorMessage, getArticleBySlug, getArticles } from "../api";
 import { estimateReadTime } from "../utils/articleFormatting";
 
@@ -190,7 +191,7 @@ function ArticleDetail() {
 
         <div className="aspect-[16/8] bg-gradient-to-br from-[#E9DED0] to-[#D6C5B3] overflow-hidden">
 
-          {article.coverImage?.url && (
+          {isSafeContentUrl(article.coverImage?.url) && (
             <img
               src={article.coverImage.url}
               alt={article.coverImage.alt || article.title}
@@ -198,7 +199,7 @@ function ArticleDetail() {
             />
           )}
 
-          {!article.coverImage?.url && (
+          {!isSafeContentUrl(article.coverImage?.url) && (
             <div className="w-full h-full flex items-center justify-center">
               <span className="font-serif text-8xl text-accent/40">
                 A.

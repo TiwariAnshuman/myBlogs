@@ -45,7 +45,12 @@ const articleSchema = new mongoose.Schema(
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",
-      required: [true, "Article category is required"],
+      required: [
+        function () {
+          return this.status === "published";
+        },
+        "Published articles require a category.",
+      ],
     },
 
     // An article can have multiple tags

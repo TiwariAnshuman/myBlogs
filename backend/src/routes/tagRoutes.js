@@ -7,19 +7,20 @@ import {
   getTags,
   updateTag,
 } from "../controllers/tagController.js";
-import developmentOnlyGuard from "../middleware/developmentOnlyGuard.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import csrfMiddleware from "../middleware/csrfMiddleware.js";
 
 const router = Router();
 
 router
   .route("/")
-  .post(developmentOnlyGuard, createTag)
+  .post(authMiddleware, csrfMiddleware, createTag)
   .get(getTags);
 
 router
   .route("/:id")
   .get(getTagById)
-  .patch(developmentOnlyGuard, updateTag)
-  .delete(developmentOnlyGuard, deleteTag);
+  .patch(authMiddleware, csrfMiddleware, updateTag)
+  .delete(authMiddleware, csrfMiddleware, deleteTag);
 
 export default router;

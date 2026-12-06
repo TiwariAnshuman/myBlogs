@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import CategoryBadge from "./CategoryBadge";
 import ArticleMeta from "./ArticleMeta";
+import { isSafeContentUrl } from "../../utils/isSafeContentUrl.js";
 
 function ArticleCard({ article }) {
   const {
@@ -11,7 +12,9 @@ function ArticleCard({ article }) {
     slug,
     coverImage,
   } = article;
-  const coverImageUrl = coverImage?.url;
+  const coverImageUrl = isSafeContentUrl(coverImage?.url)
+    ? coverImage.url
+    : "";
 
   return (
     <article className="group">

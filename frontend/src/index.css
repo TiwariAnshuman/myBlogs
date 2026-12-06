@@ -42,3 +42,93 @@ a {
   background: #A65B42;
   color: #FFFFFF;
 }
+
+.tiptap-editor .tiptap {
+  min-height: 26rem;
+  color: #202020;
+  line-height: 1.85;
+}
+
+.tiptap-editor .tiptap > * + * {
+  margin-top: 1.1rem;
+}
+
+.tiptap-editor .tiptap p {
+  color: #77736D;
+}
+
+.tiptap-editor .tiptap h1,
+.tiptap-editor .tiptap h2,
+.tiptap-editor .tiptap h3 {
+  color: #202020;
+  font-family: "Playfair Display", serif;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tiptap-editor .tiptap h1 {
+  font-size: 2rem;
+}
+
+.tiptap-editor .tiptap h2 {
+  font-size: 1.65rem;
+}
+
+.tiptap-editor .tiptap h3 {
+  font-size: 1.35rem;
+}
+
+.tiptap-editor .tiptap ul,
+.tiptap-editor .tiptap ol {
+  padding-left: 1.6rem;
+}
+
+.tiptap-editor .tiptap blockquote {
+  border-left: 2px solid #A65B42;
+  color: #77736D;
+  font-family: "Playfair Display", serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  padding-left: 1rem;
+}
+
+.tiptap-editor .tiptap pre {
+  overflow-x: auto;
+  background: #EEEAE2;
+  color: #202020;
+  padding: 1rem;
+}
+
+.tiptap-editor .tiptap code {
+  background: #EEEAE2;
+  padding: 0.1rem 0.3rem;
+}
+
+.tiptap-editor .tiptap pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.tiptap-editor .tiptap hr {
+  border-color: #E5E0D7;
+}
+
+.tiptap-editor .tiptap img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+.tiptap-editor .tiptap a {
+  color: #A65B42;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tiptap-editor .tiptap p.is-editor-empty:first-child::before {
+  color: #A6A098;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}

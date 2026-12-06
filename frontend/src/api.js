@@ -1,9 +1,6 @@
-import axios from "axios";
+import { apiClient, getApiErrorMessage } from "./services/api.js";
 
-export const apiClient = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000/api",
-});
+export { apiClient, getApiErrorMessage };
 
 export async function getArticles(params = {}) {
   const response = await apiClient.get("/articles", { params });
@@ -20,8 +17,4 @@ export async function getArticleBySlug(slug) {
 export async function getCategories() {
   const response = await apiClient.get("/categories");
   return response.data.data.categories;
-}
-
-export function getApiErrorMessage(error, fallback) {
-  return error?.response?.data?.message || fallback;
 }

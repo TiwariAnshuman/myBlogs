@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import CategoryBadge from "../ui/CategoryBadge";
 import ArticleMeta from "../ui/ArticleMeta";
+import { isSafeContentUrl } from "../../utils/isSafeContentUrl.js";
 
 function FeaturedArticle({ article }) {
   if (!article) return null;
@@ -23,7 +24,7 @@ function FeaturedArticle({ article }) {
           to={`/articles/${article.slug}`}
           className="aspect-[4/3] overflow-hidden bg-[#E8E2D8] block"
         >
-          {article.coverImage?.url ? (
+          {isSafeContentUrl(article.coverImage?.url) ? (
             <img
               src={article.coverImage.url}
               alt={article.coverImage.alt || article.title}

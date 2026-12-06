@@ -1,12 +1,5 @@
 import { Link } from "react-router-dom";
-
-function isSafeUrl(value) {
-  return (
-    typeof value === "string" &&
-    (/^https?:\/\//i.test(value) ||
-      (value.startsWith("/") && !value.startsWith("//")))
-  );
-}
+import { isSafeContentUrl } from "../../utils/isSafeContentUrl.js";
 
 function isInternalUrl(value) {
   return (
@@ -17,7 +10,11 @@ function isInternalUrl(value) {
 }
 
 function renderText(node, key) {
-  return (node.marks ?? []).reduceRight((child, mark, index) => {
+  const marks = Array.isArray(node.marks)
+    ? node.marks.filter((mark) => mark && typeof mark === "object")
+    : [];
+
+  return marks.reduceRight((child, mark, index) => {
     const href = mark.attrs?.href;
 
     switch (mark.type) {
@@ -39,7 +36,7 @@ function renderText(node, key) {
           </code>
         );
       case "link":
-        if (!isSafeUrl(href)) {
+        if (!isSafeContentUrl(href)) {
           return child;
         }
 
@@ -76,16 +73,25 @@ function renderNode(node, key) {
     return <span key={key}>{renderText(node, key)}</span>;
   }
 
-  const children = (node.content ?? []).map((child, index) =>
+  const children = (Array.isArray(node.content) ? node.content : []).map((child, index) =>
     renderNode(child, `${key}-${index}`)
   );
+  const textAlign = ["left", "center", "right", "justify"].includes(
+    node.attrs?.textAlign
+  )
+    ? node.attrs.textAlign
+    : undefined;
 
   switch (node.type) {
     case "doc":
       return <div key={key}>{children}</div>;
     case "paragraph":
       return (
-        <p key={key} className="text-muted text-base md:text-lg leading-9">
+        <p
+          key={key}
+          style={{ textAlign }}
+          className="text-muted text-base md:text-lg leading-9"
+        >
           {children}
         </p>
       );
@@ -98,7 +104,11 @@ function renderNode(node, key) {
           : "font-serif text-2xl md:text-3xl font-semibold text-ink";
 
       return (
-        <Heading key={key} className={headingClass}>
+        <Heading
+          key={key}
+          style={{ textAlign }}
+          className={headingClass}
+        >
           {children}
         </Heading>
       );
@@ -140,7 +150,7 @@ function renderNode(node, key) {
     case "hardBreak":
       return <br key={key} />;
     case "image":
-      return isSafeUrl(node.attrs?.src) ? (
+      return isSafeContentUrl(node.attrs?.src) ? (
         <img
           key={key}
           src={node.attrs.src}

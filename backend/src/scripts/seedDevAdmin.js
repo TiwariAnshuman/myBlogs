@@ -26,6 +26,12 @@ async function seedDevAdmin() {
     let admin = await Admin.findOne({ email }).select("_id");
 
     if (!admin) {
+      if (await Admin.exists({})) {
+        throw new Error(
+          "An Admin account already exists. Refusing to seed a second account."
+        );
+      }
+
       const salt = randomBytes(16);
       const randomSecret = randomBytes(32);
       const passwordHash = [
@@ -37,8 +43,8 @@ async function seedDevAdmin() {
       admin = await Admin.create({ email, passwordHash });
     }
 
-    console.log(`Local development Admin ID: ${admin._id}`);
-    console.log("Set this value as DEV_ADMIN_ID before starting the API.");
+    console.log(`Development Admin record: ${admin._id}`);
+    console.log("Use npm run create-admin to provision login credentials.");
   } finally {
     await mongoose.disconnect();
   }

@@ -1,10 +1,14 @@
 import { Router } from "express";
 
-import { getAdminArticles } from "../controllers/articleController.js";
-import developmentOnlyGuard from "../middleware/developmentOnlyGuard.js";
+import {
+  getAdminArticleById,
+  getAdminArticles,
+} from "../controllers/articleController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-router.get("/", developmentOnlyGuard, getAdminArticles);
+router.get("/", authMiddleware, getAdminArticles);
+router.get("/:id", authMiddleware, getAdminArticleById);
 
 export default router;

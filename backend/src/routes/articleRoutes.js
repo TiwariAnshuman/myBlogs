@@ -8,7 +8,8 @@ import {
   getPublishedArticles,
   updateArticle,
 } from "../controllers/articleController.js";
-import developmentOnlyGuard from "../middleware/developmentOnlyGuard.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import csrfMiddleware from "../middleware/csrfMiddleware.js";
 
 const router = Router();
 
@@ -16,8 +17,8 @@ router.get("/", getPublishedArticles);
 router.get("/slug/:slug", getPublishedArticleBySlug);
 router.get("/:id", getPublishedArticleById);
 
-router.post("/", developmentOnlyGuard, createArticle);
-router.patch("/:id", developmentOnlyGuard, updateArticle);
-router.delete("/:id", developmentOnlyGuard, deleteArticle);
+router.post("/", authMiddleware, csrfMiddleware, createArticle);
+router.patch("/:id", authMiddleware, csrfMiddleware, updateArticle);
+router.delete("/:id", authMiddleware, csrfMiddleware, deleteArticle);
 
 export default router;

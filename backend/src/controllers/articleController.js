@@ -17,6 +17,14 @@ function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isSafeContentUrl(value) {
+  return (
+    typeof value === "string" &&
+    (/^https?:\/\//i.test(value) ||
+      (value.startsWith("/") && !value.startsWith("//")))
+  );
+}
+
 function isValidTiptapNode(node, state, depth = 0) {
   if (
     !isPlainObject(node) ||
@@ -52,11 +60,23 @@ function isValidTiptapNode(node, state, depth = 0) {
         (mark) =>
           isPlainObject(mark) &&
           typeof mark.type === "string" &&
-          (mark.attrs === undefined || isPlainObject(mark.attrs))
+          (mark.attrs === undefined || isPlainObject(mark.attrs)) &&
+          (mark.type !== "link" ||
+            isSafeContentUrl(mark.attrs?.href))
       )
     ) {
       return false;
     }
+  }
+
+  if (
+    node.type === "image" &&
+    (!isSafeContentUrl(node.attrs?.src) ||
+      (node.attrs.alt !== undefined &&
+        node.attrs.alt !== null &&
+        typeof node.attrs.alt !== "string"))
+  ) {
+    return false;
   }
 
   if (node.content !== undefined) {
@@ -73,14 +93,18 @@ function isValidTiptapNode(node, state, depth = 0) {
   return true;
 }
 
-function isValidTiptapDocument(document) {
+function isValidTiptapDocument(document, { allowEmpty = false } = {}) {
   if (
     !isPlainObject(document) ||
     document.type !== "doc" ||
     !Array.isArray(document.content) ||
-    document.content.length === 0
+    (!allowEmpty && document.content.length === 0)
   ) {
     return false;
+  }
+
+  if (allowEmpty && document.content.length === 0) {
+    return true;
   }
 
   const state = { nodeCount: 0 };
@@ -106,9 +130,17 @@ function extractTiptapText(node) {
   return [ownText, childText].filter(Boolean).join(" ");
 }
 
-const contentSchema = z.custom(isValidTiptapDocument, {
-  message: "Content must be a non-empty Tiptap document.",
-});
+const contentSchema = z.custom(
+  (document) => isValidTiptapDocument(document, { allowEmpty: true }),
+  {
+    message: "Content must be a valid Tiptap document.",
+  }
+);
+
+const emptyTiptapDocument = {
+  type: "doc",
+  content: [],
+};
 
 const tagIdsSchema = z
   .array(objectIdSchema)
@@ -119,7 +151,15 @@ const tagIdsSchema = z
 
 const coverImageSchema = z
   .object({
-    url: z.string().trim().max(2048).optional(),
+    url: z
+      .string()
+      .trim()
+      .max(2048)
+      .refine(
+        (url) => url === "" || isSafeContentUrl(url),
+        "Cover image URL must use HTTP(S) or a site-relative path."
+      )
+      .optional(),
     publicId: z.string().trim().max(255).optional(),
     alt: z.string().trim().max(200).optional(),
   })
@@ -144,13 +184,41 @@ const articleFields = {
       message: "Slug must contain lowercase letters, numbers, and hyphens.",
     }),
   excerpt: z.string().trim().min(1).max(300),
-  content: contentSchema,
-  category: objectIdSchema,
+  content: contentSchema.optional(),
+  category: objectIdSchema.nullable().optional(),
   tags: tagIdsSchema.optional(),
   coverImage: coverImageSchema.optional(),
   seo: seoSchema.optional(),
   status: z.enum(["draft", "published"]).optional(),
 };
+
+function validatePublicationRequirements({ category, content }, res) {
+  if (!category) {
+    res.status(400).json({
+      success: false,
+      message: "Choose an active category before publishing.",
+    });
+    return false;
+  }
+
+  if (!isValidTiptapDocument(content)) {
+    res.status(400).json({
+      success: false,
+      message: "Add meaningful article content before publishing.",
+    });
+    return false;
+  }
+
+  if (!extractTiptapText(content).trim()) {
+    res.status(400).json({
+      success: false,
+      message: "Add text to the article before publishing.",
+    });
+    return false;
+  }
+
+  return true;
+}
 
 const createArticleSchema = z
   .object({
@@ -180,6 +248,8 @@ const adminListQuerySchema = z
   .object({
     ...listFields,
     status: z.enum(["all", "draft", "published"]).default("all"),
+    title: z.string().trim().min(1).max(120).optional(),
+    sort: z.enum(["newest", "oldest"]).optional(),
   })
   .strict();
 
@@ -255,6 +325,7 @@ function buildArticleFilter({
   categoryIds = [],
   tag,
   search,
+  title,
   status,
 }) {
   const filter = {};
@@ -272,6 +343,10 @@ function buildArticleFilter({
 
   if (tag) {
     filter.tags = tag;
+  }
+
+  if (title) {
+    filter.title = new RegExp(escapeRegex(title), "i");
   }
 
   if (search) {
@@ -335,6 +410,11 @@ async function listArticles(req, res, { admin = false } = {}) {
     status: admin ? query.status : "public",
   });
   const skip = (query.page - 1) * query.limit;
+  const sortDirection = query.sort === "oldest" ? 1 : -1;
+  const sort =
+    admin && query.sort
+      ? { createdAt: sortDirection, _id: sortDirection }
+      : { publishedAt: -1, _id: -1 };
 
   const [total, articles] = await Promise.all([
     Article.countDocuments(filter),
@@ -342,7 +422,7 @@ async function listArticles(req, res, { admin = false } = {}) {
       .select("-createdBy")
       .populate({ path: "category", select: "name slug" })
       .populate({ path: "tags", select: "name slug" })
-      .sort({ publishedAt: -1, _id: -1 })
+      .sort(sort)
       .skip(skip)
       .limit(query.limit)
       .lean(),
@@ -368,6 +448,35 @@ export async function getPublishedArticles(req, res) {
 
 export async function getAdminArticles(req, res) {
   return listArticles(req, res, { admin: true });
+}
+
+export async function getAdminArticleById(req, res) {
+  const { id } = req.params;
+
+  if (!isValidObjectId(id)) {
+    return res.status(400).json({
+      success: false,
+      message: "Article ID must be a valid ObjectId.",
+    });
+  }
+
+  const article = await Article.findById(id)
+    .select("-createdBy -searchText")
+    .populate({ path: "category", select: "name slug isActive" })
+    .populate({ path: "tags", select: "name slug" })
+    .lean();
+
+  if (!article) {
+    return res.status(404).json({
+      success: false,
+      message: "Article not found.",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: { article },
+  });
 }
 
 export async function getPublishedArticleById(req, res) {
@@ -435,6 +544,18 @@ export async function createArticle(req, res) {
     return sendValidationError(res, parsed.error);
   }
 
+  const content = parsed.data.content ?? emptyTiptapDocument;
+
+  if (
+    parsed.data.status === "published" &&
+    !validatePublicationRequirements(
+      { category: parsed.data.category, content },
+      res
+    )
+  ) {
+    return;
+  }
+
   if (!(await validateReferences(parsed.data, res))) {
     return;
   }
@@ -445,7 +566,7 @@ export async function createArticle(req, res) {
     return;
   }
 
-  const { status, content, ...editableFields } = parsed.data;
+  const { status, ...editableFields } = parsed.data;
   const article = await Article.create({
     ...editableFields,
     content,
@@ -493,7 +614,31 @@ export async function updateArticle(req, res) {
     });
   }
 
-  if (!(await validateReferences(parsed.data, res))) {
+  const nextStatus = parsed.data.status ?? existingArticle.status;
+  const nextCategory = Object.hasOwn(parsed.data, "category")
+    ? parsed.data.category
+    : existingArticle.category;
+  const nextContent =
+    parsed.data.content ?? existingArticle.content ?? emptyTiptapDocument;
+
+  if (
+    nextStatus === "published" &&
+    !validatePublicationRequirements(
+      { category: nextCategory, content: nextContent },
+      res
+    )
+  ) {
+    return;
+  }
+
+  if (
+    !(await validateReferences(
+      nextStatus === "published"
+        ? { ...parsed.data, category: nextCategory }
+        : parsed.data,
+      res
+    ))
+  ) {
     return;
   }
 
