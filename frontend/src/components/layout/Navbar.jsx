@@ -1,14 +1,11 @@
-
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Search, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Menu, X } from "lucide-react";
 
 function Navbar() {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const searchInputRef = useRef(null);
-  const navigate = useNavigate();
-
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const navItems = [
     { name: "Home", path: "/" },
     { name: "Articles", path: "/articles" },
@@ -16,106 +13,88 @@ function Navbar() {
   ];
 
   useEffect(() => {
-    if (isSearchOpen) {
-      searchInputRef.current?.focus();
-    }
-  }, [isSearchOpen]);
-
-  function handleSearchSubmit(event) {
-    event.preventDefault();
-    const query = searchQuery.trim();
-
-    if (!query) {
-      return;
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
     }
 
-    setIsSearchOpen(false);
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, []);
+
+  function renderNavLink(item, mobile = false) {
+    return (
+      <motion.div
+        key={item.path}
+        whileHover={reduceMotion ? undefined : { y: -1 }}
+        transition={{ duration: 0.18 }}
+        className={mobile ? "w-full" : "inline-flex"}
+      >
+        <NavLink
+          to={item.path}
+          onClick={() => setIsMenuOpen(false)}
+          className={({ isActive }) =>
+            `text-sm transition-colors ${
+              mobile ? "block py-3" : ""
+            } ${
+              isActive
+                ? "font-semibold text-accent"
+                : "text-muted hover:text-ink"
+            }`
+          }
+        >
+          {item.name}
+        </NavLink>
+      </motion.div>
+    );
   }
 
   return (
     <header className="border-b border-border bg-paper">
-      <nav className="max-w-7xl mx-auto px-6 md:px-10 h-20 flex items-center justify-between">
-
-        <Link to="/" className="font-serif text-2xl font-bold tracking-tight">
-          Anshuman<span className="text-accent">.</span>
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10"
+      >
+        <Link
+          to="/"
+          className="font-serif text-lg font-bold tracking-tight text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-xl"
+        >
+          Anshuman Tiwari<span className="text-accent">.</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-9">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                `text-sm transition-colors ${
-                  isActive
-                    ? "text-accent font-semibold"
-                    : "text-muted hover:text-ink"
-                }`
-              }
-            >
-              {item.name}
-            </NavLink>
-          ))}
+        <div className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => renderNavLink(item))}
         </div>
 
-        <div className="flex items-center gap-5">
-          <button
-            aria-label={isSearchOpen ? "Close article search" : "Search articles"}
-            aria-expanded={isSearchOpen}
-            aria-controls="navbar-search"
-            type="button"
-            onClick={() => setIsSearchOpen((isOpen) => !isOpen)}
-            className="text-ink hover:text-accent transition"
-          >
-            {isSearchOpen ? <X size={19} /> : <Search size={19} />}
-          </button>
-
-          <button
-            aria-label="Open menu"
-            className="md:hidden text-ink"
-          >
-            <Menu size={22} />
-          </button>
-
-          <Link
-            to="/articles"
-            className="hidden sm:inline-flex bg-ink text-white px-5 py-2.5 rounded-full text-sm hover:bg-accent transition"
-          >
-            Read Articles
-          </Link>
-        </div>
-
+        <button
+          type="button"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+        >
+          {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </nav>
 
-      {isSearchOpen && (
-        <div id="navbar-search" className="border-t border-border">
-          <form
-            role="search"
-            onSubmit={handleSearchSubmit}
-            className="max-w-7xl mx-auto px-6 md:px-10 py-5 flex gap-3"
+      <AnimatePresence initial={false}>
+        {isMenuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
+            className="overflow-hidden border-t border-border md:hidden"
           >
-            <label htmlFor="navbar-search-input" className="sr-only">
-              Search articles
-            </label>
-            <input
-              ref={searchInputRef}
-              id="navbar-search-input"
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search articles..."
-              className="min-w-0 flex-1 rounded-full border border-border bg-white px-5 py-3 text-sm text-ink outline-none focus:border-accent"
-            />
-            <button
-              type="submit"
-              className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-      )}
+            <div className="mx-auto max-w-7xl divide-y divide-border px-6 py-2 md:px-10">
+              {navItems.map((item) => renderNavLink(item, true))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

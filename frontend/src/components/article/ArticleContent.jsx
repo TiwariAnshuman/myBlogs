@@ -1,5 +1,25 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { isSafeContentUrl } from "../../utils/isSafeContentUrl.js";
+
+function ContentImage({ src, alt }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return null;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="mx-auto h-auto max-w-full"
+    />
+  );
+}
 
 function isInternalUrl(value) {
   return (
@@ -30,7 +50,7 @@ function renderText(node, key) {
         return (
           <code
             key={`${key}-mark-${index}`}
-            className="rounded bg-[#EEEAE2] px-1.5 py-0.5 text-sm"
+            className="rounded bg-[#EEEAE2] px-1.5 py-0.5 font-mono text-[0.9em] text-ink"
           >
             {child}
           </code>
@@ -90,16 +110,19 @@ function renderNode(node, key) {
         <p
           key={key}
           style={{ textAlign }}
-          className="text-muted text-base md:text-lg leading-9"
+          className="break-words text-base leading-8 text-ink/85 sm:text-lg sm:leading-9"
         >
           {children}
         </p>
       );
     case "heading": {
-      const level = Math.min(Math.max(Number(node.attrs?.level) || 2, 1), 6);
-      const Heading = `h${level}`;
+      const editorLevel = Math.min(
+        Math.max(Number(node.attrs?.level) || 2, 1),
+        3
+      );
+      const Heading = `h${Math.min(editorLevel + 1, 4)}`;
       const headingClass =
-        level <= 2
+        editorLevel <= 2
           ? "font-serif text-3xl md:text-4xl font-semibold text-ink"
           : "font-serif text-2xl md:text-3xl font-semibold text-ink";
 
@@ -107,7 +130,7 @@ function renderNode(node, key) {
         <Heading
           key={key}
           style={{ textAlign }}
-          className={headingClass}
+          className={`${headingClass} scroll-mt-24`}
         >
           {children}
         </Heading>
@@ -115,13 +138,13 @@ function renderNode(node, key) {
     }
     case "bulletList":
       return (
-        <ul key={key} className="list-disc space-y-2 pl-7 text-muted leading-8">
+        <ul key={key} className="list-disc space-y-2 pl-6 leading-8 text-ink/85 sm:pl-7">
           {children}
         </ul>
       );
     case "orderedList":
       return (
-        <ol key={key} className="list-decimal space-y-2 pl-7 text-muted leading-8">
+        <ol key={key} className="list-decimal space-y-2 pl-6 leading-8 text-ink/85 sm:pl-7">
           {children}
         </ol>
       );
@@ -131,7 +154,7 @@ function renderNode(node, key) {
       return (
         <blockquote
           key={key}
-          className="border-l-2 border-accent pl-6 font-serif text-xl italic text-muted"
+          className="border-l-2 border-accent pl-5 font-serif text-lg italic leading-8 text-muted sm:pl-6 sm:text-xl"
         >
           {children}
         </blockquote>
@@ -140,7 +163,7 @@ function renderNode(node, key) {
       return (
         <pre
           key={key}
-          className="overflow-x-auto rounded-sm bg-[#EEEAE2] p-5 text-sm leading-7 text-ink"
+          className="overflow-x-auto rounded-sm bg-[#EEEAE2] p-4 text-sm leading-7 text-ink sm:p-5"
         >
           <code>{children}</code>
         </pre>
@@ -151,11 +174,10 @@ function renderNode(node, key) {
       return <br key={key} />;
     case "image":
       return isSafeContentUrl(node.attrs?.src) ? (
-        <img
+        <ContentImage
           key={key}
           src={node.attrs.src}
           alt={node.attrs.alt ?? ""}
-          className="h-auto max-w-full rounded-sm"
         />
       ) : null;
     default:
@@ -173,7 +195,7 @@ function ArticleContent({ content }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-7">
       {content.content.map((node, index) => renderNode(node, `node-${index}`))}
     </div>
   );

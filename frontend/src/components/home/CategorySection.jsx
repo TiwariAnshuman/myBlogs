@@ -1,10 +1,13 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import SectionHeading from "../ui/SectionHeading";
+import { motion, useReducedMotion } from "motion/react";
+
 import ApiStatus from "../ui/ApiStatus";
 import { getApiErrorMessage, getCategories } from "../../api";
+import useScrollReveal from "../../hooks/useScrollReveal";
+
+const MotionLink = motion.create(Link);
 
 function CategorySection() {
   const [retryCount, setRetryCount] = useState(0);
@@ -13,6 +16,13 @@ function CategorySection() {
     categories: [],
     error: null,
   });
+  const sectionRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const revealKey = categoryState.categories
+    .map((category) => category._id)
+    .join(":");
+
+  useScrollReveal(sectionRef, revealKey);
 
   useEffect(() => {
     let active = true;
@@ -32,10 +42,7 @@ function CategorySection() {
           setCategoryState({
             loading: false,
             categories: [],
-            error: getApiErrorMessage(
-              error,
-              "Could not load categories."
-            ),
+            error: getApiErrorMessage(error, "Could not load categories."),
           });
         }
       });
@@ -51,63 +58,59 @@ function CategorySection() {
   }
 
   return (
-    <section className="bg-[#EEEAE2] py-20">
-
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
-
-        <SectionHeading
-          title="Explore by Interest"
-          description="Different subjects, one curious mind."
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12">
-          <div className="sm:col-span-2">
-            <ApiStatus
-              loading={categoryState.loading}
-              error={categoryState.error}
-              onRetry={retryCategories}
-              loadingMessage="Loading categories..."
-            />
+    <section
+      ref={sectionRef}
+      className="border-t border-border bg-[#F8F6F1]"
+      aria-labelledby="category-heading"
+    >
+      <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-14">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+              Browse
+            </p>
+            <h2
+              id="category-heading"
+              className="mt-2 font-serif text-2xl font-semibold text-ink sm:text-3xl"
+            >
+              By category
+            </h2>
           </div>
-
-          {!categoryState.loading &&
-            !categoryState.error &&
-            (categoryState.categories.length > 0 ? (
-              categoryState.categories.map((category, index) => (
-                <Link
-                  key={category._id}
-                  to={`/category/${category.slug}`}
-                  className="group flex items-center justify-between py-7 border-b border-[#D9D3C9]"
-                >
-                  <div className="flex items-start gap-5">
-                    <span className="text-xs text-accent pt-2">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <div>
-                      <h3 className="font-serif text-2xl md:text-3xl group-hover:text-accent transition">
-                        {category.name}
-                      </h3>
-
-                      <p className="text-sm text-muted mt-2">
-                        {category.description ||
-                          `Explore articles filed under ${category.name}.`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <ArrowUpRight className="text-muted group-hover:text-accent transition" />
-                </Link>
-              ))
-            ) : (
-              <p className="sm:col-span-2 py-8 text-muted">
-                No active categories yet.
-              </p>
-            ))}
+          <p className="text-sm text-muted">Explore articles by topic.</p>
         </div>
 
-      </div>
+        <ApiStatus
+          loading={categoryState.loading}
+          error={categoryState.error}
+          onRetry={retryCategories}
+          loadingMessage="Loading categories..."
+        />
 
+        {!categoryState.loading && !categoryState.error && (
+          categoryState.categories.length ? (
+            <div
+              data-scroll-reveal
+              className="flex flex-wrap gap-3"
+            >
+              {categoryState.categories.map((category) => (
+                <MotionLink
+                  key={category._id}
+                  to={`/category/${category.slug}`}
+                  whileHover={reduceMotion ? undefined : { y: -2 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                  transition={{ duration: 0.18 }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {category.name}
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </MotionLink>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">No active categories yet.</p>
+          )
+        )}
+      </div>
     </section>
   );
 }

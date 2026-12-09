@@ -1,31 +1,34 @@
-
+import { useRef } from "react";
 import ArticleCard from "../ui/ArticleCard";
 import SectionHeading from "../ui/SectionHeading";
+import useScrollReveal from "../../hooks/useScrollReveal";
 
 function LatestArticles({ articles = [] }) {
-  return (
-    <section className="max-w-7xl mx-auto px-6 md:px-10 py-20 border-t border-border">
+  const sectionRef = useRef(null);
+  const revealKey = articles.map((article) => article._id).join(":");
+  useScrollReveal(sectionRef, revealKey);
 
+  if (articles.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      className="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-16"
+    >
       <SectionHeading
-        title="Latest Stories"
-        description="Fresh thoughts, ideas and perspectives."
+        title="Latest articles"
+        description="More notes and ideas from the journal."
         linkText="View all articles"
         linkTo="/articles"
       />
 
-      {articles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-          {articles.map((article) => (
-            <ArticleCard
-              key={article.slug}
-              article={article}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-muted py-10">No articles published yet.</p>
-      )}
-
+      <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {articles.map((article) => (
+          <ArticleCard key={article._id} article={article} reveal />
+        ))}
+      </div>
     </section>
   );
 }

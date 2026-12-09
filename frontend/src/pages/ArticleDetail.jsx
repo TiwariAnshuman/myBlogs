@@ -1,15 +1,17 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import gsap from "gsap";
 
+import ArticleCard from "../components/ui/ArticleCard";
 import CategoryBadge from "../components/ui/CategoryBadge";
 import ArticleMeta from "../components/ui/ArticleMeta";
 import ApiStatus from "../components/ui/ApiStatus";
 import ArticleContent from "../components/article/ArticleContent";
 import { isSafeContentUrl } from "../utils/isSafeContentUrl.js";
 import { getApiErrorMessage, getArticleBySlug, getArticles } from "../api";
-import { estimateReadTime } from "../utils/articleFormatting";
+import useScrollReveal from "../hooks/useScrollReveal";
 
 function ArticleDetail() {
   const { slug } = useParams();
@@ -23,12 +25,26 @@ function ArticleDetail() {
     error: null,
     notFound: false,
   });
+  const [failedCoverUrl, setFailedCoverUrl] = useState("");
+  const [readingProgress, setReadingProgress] = useState({
+    slug: null,
+    value: 0,
+  });
+  const pageRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  const requestMatches = requestState.slug === slug;
+  const loading = !requestMatches || requestState.loading;
+  const article = requestMatches ? requestState.article : null;
+  const articleId = article?._id;
+
+  useScrollReveal(pageRef, articleId);
 
   useEffect(() => {
     let active = true;
 
     getArticleBySlug(slug)
-      .then(async (article) => {
+      .then(async (loadedArticle) => {
         if (!active) {
           return;
         }
@@ -36,24 +52,24 @@ function ArticleDetail() {
         setRequestState({
           slug,
           loading: false,
-          article,
+          article: loadedArticle,
           relatedArticles: [],
           relatedError: null,
           error: null,
           notFound: false,
         });
 
-        if (!article.category?._id) {
+        if (!loadedArticle.category?._id) {
           return;
         }
 
         try {
           const result = await getArticles({
-            category: article.category._id,
+            category: loadedArticle.category._id,
             limit: 3,
           });
           const relatedArticles = result.articles
-            .filter((related) => related.slug !== article.slug)
+            .filter((related) => related.slug !== loadedArticle.slug)
             .slice(0, 2);
 
           if (active) {
@@ -101,9 +117,66 @@ function ArticleDetail() {
     };
   }, [slug, retryCount]);
 
-  const requestMatches = requestState.slug === slug;
-  const loading = !requestMatches || requestState.loading;
-  const article = requestMatches ? requestState.article : null;
+  useEffect(() => {
+    if (reduceMotion || !articleId || !pageRef.current) {
+      return undefined;
+    }
+
+    const context = gsap.context(() => {
+      gsap.from("[data-article-intro]", {
+        opacity: 0.65,
+        y: 10,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: "power2.out",
+      });
+    }, pageRef);
+
+    return () => context.revert();
+  }, [articleId, reduceMotion]);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!articleId || !page || article?.slug !== slug) {
+      return undefined;
+    }
+
+    let frame = 0;
+    function updateProgress() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bounds = page.getBoundingClientRect();
+        const start = bounds.top + window.scrollY;
+        const end = bounds.bottom + window.scrollY;
+        const scrollableDistance = end - start - window.innerHeight;
+        const value =
+          scrollableDistance <= 0
+            ? 1
+            : Math.min(
+                1,
+                Math.max(0, (window.scrollY - start) / scrollableDistance)
+              );
+
+        setReadingProgress({ slug, value });
+      });
+    }
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, [
+    articleId,
+    article?.slug,
+    failedCoverUrl,
+    requestState.relatedArticles.length,
+    slug,
+  ]);
 
   function retryRequest() {
     setRequestState({
@@ -120,7 +193,7 @@ function ArticleDetail() {
 
   if (loading) {
     return (
-      <main className="max-w-4xl mx-auto px-6 py-24">
+      <main className="mx-auto max-w-4xl px-6 py-20">
         <ApiStatus loading loadingMessage="Loading article..." />
       </main>
     );
@@ -132,7 +205,7 @@ function ArticleDetail() {
 
   if (requestState.error || !article) {
     return (
-      <main className="max-w-4xl mx-auto px-6 py-24">
+      <main className="mx-auto max-w-4xl px-6 py-20">
         <ApiStatus
           error={requestState.error || "Could not load this article."}
           onRetry={retryRequest}
@@ -141,140 +214,153 @@ function ArticleDetail() {
     );
   }
 
-  const relatedArticles = requestState.relatedArticles;
   const categoryName = article.category?.name ?? "Uncategorized";
-  const readTime = estimateReadTime(article.content);
+  const coverImageUrl = isSafeContentUrl(article.coverImage?.url)
+    ? article.coverImage.url
+    : "";
+  const showCoverImage = coverImageUrl && failedCoverUrl !== coverImageUrl;
+  const progress =
+    readingProgress.slug === slug ? readingProgress.value : 0;
+  const relatedArticles = requestState.relatedArticles;
 
   return (
-    <main className="min-h-screen">
-
-      {/* Article Header */}
-      <header className="max-w-4xl mx-auto px-6 pt-16 md:pt-24 pb-12">
-
-        <Link
-          to="/articles"
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent transition mb-12"
-        >
-          <ArrowLeft size={16} />
-          Back to articles
-        </Link>
-
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <CategoryBadge category={categoryName} />
-        </div>
-
-        <h1 className="font-serif text-4xl md:text-6xl font-bold leading-tight text-ink">
-          {article.title}
-        </h1>
-
-        <p className="mt-7 text-lg md:text-xl leading-8 text-muted">
-          {article.excerpt}
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-border py-5">
-
-          <ArticleMeta
-            article={article}
-          />
-
-          <div className="flex items-center gap-2 text-xs text-muted">
-            <Clock3 size={15} />
-            {readTime} min read
-          </div>
-
-        </div>
-
-      </header>
-
-      {/* Cover Image */}
-      <div className="max-w-6xl mx-auto px-6">
-
-        <div className="aspect-[16/8] bg-gradient-to-br from-[#E9DED0] to-[#D6C5B3] overflow-hidden">
-
-          {isSafeContentUrl(article.coverImage?.url) && (
-            <img
-              src={article.coverImage.url}
-              alt={article.coverImage.alt || article.title}
-              className="w-full h-full object-cover"
-            />
-          )}
-
-          {!isSafeContentUrl(article.coverImage?.url) && (
-            <div className="w-full h-full flex items-center justify-center">
-              <span className="font-serif text-8xl text-accent/40">
-                A.
-              </span>
-            </div>
-          )}
-
-        </div>
-
+    <>
+      <div
+        role="progressbar"
+        aria-label="Article reading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 bg-border/50"
+      >
+        <div
+          className="h-full origin-left bg-accent"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
 
-      {/* Article Content */}
-      <article className="max-w-3xl mx-auto px-6 py-16 md:py-24">
-        <ArticleContent content={article.content} />
-
-        {/* End of Article */}
-        <div className="mt-20 pt-8 border-t border-border">
-
-          <p className="font-serif text-2xl italic text-ink">
-            Thanks for reading.
-          </p>
-
+      <main ref={pageRef} className="min-h-screen">
+        <header className="mx-auto max-w-4xl px-6 pb-10 pt-10 md:pb-12 md:pt-14">
           <Link
             to="/articles"
-            className="inline-flex items-center gap-2 mt-6 text-sm font-semibold text-accent hover:text-ink transition"
+            className="mb-9 inline-flex min-h-10 items-center gap-2 text-sm text-muted transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
-            Explore more articles
-            <ArrowUpRight size={17} />
+            <ArrowLeft size={16} aria-hidden="true" />
+            All articles
           </Link>
 
-        </div>
+          <div data-article-intro className="mb-5">
+            {article.category?.slug ? (
+              <Link
+                to={`/category/${article.category.slug}`}
+                className="inline-flex rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <CategoryBadge category={categoryName} />
+              </Link>
+            ) : (
+              <CategoryBadge category={categoryName} />
+            )}
+          </div>
 
-      </article>
+          <h1
+            data-article-intro
+            className="font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-5xl md:text-6xl"
+          >
+            {article.title}
+          </h1>
 
-      {/* Related Articles */}
-      {(relatedArticles.length > 0 || requestState.relatedError) && (
-        <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 border-t border-border">
-
-          <h2 className="font-serif text-3xl md:text-4xl mb-10">
-            More in {categoryName}
-          </h2>
-
-          {relatedArticles.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {relatedArticles.map((related) => (
-                <Link
-                  key={related._id}
-                  to={`/articles/${related.slug}`}
-                  className="group border-b border-border pb-6"
-                >
-                  <p className="text-xs uppercase tracking-widest text-accent mb-3">
-                    {related.category?.name ?? categoryName}
-                  </p>
-
-                  <h3 className="font-serif text-2xl group-hover:text-accent transition">
-                    {related.title}
-                  </h3>
-
-                  <p className="text-sm text-muted mt-3 leading-7">
-                    {related.excerpt}
-                  </p>
-                </Link>
-              ))}
-            </div>
+          {article.excerpt && (
+            <p
+              data-article-intro
+              className="mt-5 max-w-3xl text-lg leading-8 text-muted sm:text-xl"
+            >
+              {article.excerpt}
+            </p>
           )}
 
-          <ApiStatus
-            error={requestState.relatedError}
-            onRetry={retryRequest}
-          />
+          <div
+            data-article-intro
+            className="mt-7 border-y border-border py-4"
+          >
+            <ArticleMeta article={article} author="Anshuman Tiwari" />
+          </div>
+        </header>
 
-        </section>
-      )}
+        {showCoverImage && (
+          <div className="mx-auto max-w-6xl px-6">
+            <div
+              data-scroll-reveal
+              className="aspect-[16/9] overflow-hidden bg-[#EEEAE2] sm:aspect-[16/8]"
+            >
+              <img
+                src={coverImageUrl}
+                alt={article.coverImage.alt || article.title}
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover"
+                onError={() => setFailedCoverUrl(coverImageUrl)}
+              />
+            </div>
+          </div>
+        )}
 
-    </main>
+        <article
+          data-scroll-reveal
+          className="mx-auto max-w-3xl px-6 py-12 sm:py-16 md:py-20"
+        >
+          <ArticleContent content={article.content} />
+
+          <div className="mt-14 border-t border-border pt-7 sm:mt-16">
+            <p className="text-sm text-muted">Filed under</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {article.category?.slug ? (
+                <Link
+                  to={`/category/${article.category.slug}`}
+                  className="inline-flex rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <CategoryBadge category={categoryName} />
+                </Link>
+              ) : (
+                <CategoryBadge category={categoryName} />
+              )}
+              {article.tags?.map((tag) => (
+                <span
+                  key={tag._id ?? tag.slug ?? tag.name}
+                  className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs text-muted"
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+            <Link
+              to="/articles"
+              className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            >
+              Back to all articles <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
+
+        {(relatedArticles.length > 0 || requestState.relatedError) && (
+          <section className="border-t border-border">
+            <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-14">
+              <h2 className="font-serif text-2xl font-semibold text-ink sm:text-3xl">
+                More in {categoryName}
+              </h2>
+              {relatedArticles.length > 0 ? (
+                <div className="mt-7 grid grid-cols-1 gap-8 md:grid-cols-2">
+                  {relatedArticles.map((related) => (
+                    <ArticleCard key={related._id} article={related} />
+                  ))}
+                </div>
+              ) : (
+                <ApiStatus error={requestState.relatedError} />
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+    </>
   );
 }
 

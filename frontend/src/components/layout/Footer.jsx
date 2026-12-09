@@ -1,51 +1,40 @@
-
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
 function Footer() {
   return (
-    <footer className="border-t border-border bg-paper mt-24">
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-12">
+    <footer className="mt-20 border-t border-border bg-paper">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-8 sm:flex-row sm:items-center sm:justify-between md:px-10">
+        <Link
+          to="/"
+          className="font-serif text-lg font-bold tracking-tight text-ink"
+        >
+          Anshuman Tiwari<span className="text-accent">.</span>
+        </Link>
 
-        <div className="flex flex-col md:flex-row justify-between gap-10">
-
-          <div>
-            <Link to="/" className="font-serif text-2xl font-bold">
-              Anshuman<span className="text-accent">.</span>
-            </Link>
-
-            <p className="text-muted text-sm mt-4 max-w-sm leading-7">
-              Thoughts, ideas, experiences and observations
-              from my corner of the internet.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-widest text-muted">
-              Explore
-            </p>
-
-            <Link to="/" className="text-sm hover:text-accent">Home</Link>
-            <Link to="/articles" className="text-sm hover:text-accent">Articles</Link>
-            <Link to="/about" className="text-sm hover:text-accent">About</Link>
-          </div>
-
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link to="/" className="text-sm text-muted transition-colors hover:text-accent">
+            Home
+          </Link>
+          <Link to="/articles" className="text-sm text-muted transition-colors hover:text-accent">
+            Articles
+          </Link>
+          <Link to="/about" className="text-sm text-muted transition-colors hover:text-accent">
+            About
+          </Link>
           <a
             href="https://github.com/TiwariAnshuman"
             target="_blank"
             rel="noreferrer"
-            className="text-sm flex items-center gap-2 hover:text-accent"
+            className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-accent"
           >
-            GitHub <ArrowUpRight size={15} />
+            GitHub <ArrowUpRight size={14} aria-hidden="true" />
           </a>
+        </nav>
 
-        </div>
-
-        <div className="border-t border-border mt-12 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-muted">
-          <p>© {new Date().getFullYear()} Anshuman Tiwari. All rights reserved.</p>
-          <p>Designed with intention.</p>
-        </div>
-
+        <p className="text-xs text-muted">
+          © {new Date().getFullYear()} Anshuman Tiwari
+        </p>
       </div>
     </footer>
   );

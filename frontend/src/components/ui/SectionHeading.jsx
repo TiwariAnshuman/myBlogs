@@ -1,6 +1,6 @@
 
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 function SectionHeading({ title, description, linkText, linkTo }) {
   return (
@@ -21,10 +21,10 @@ function SectionHeading({ title, description, linkText, linkTo }) {
       {linkText && linkTo && (
         <Link
           to={linkTo}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-ink transition"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           {linkText}
-          <ArrowUpRight size={16} />
+          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       )}
 

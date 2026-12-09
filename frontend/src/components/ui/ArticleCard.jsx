@@ -1,65 +1,66 @@
-
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+
 import CategoryBadge from "./CategoryBadge";
 import ArticleMeta from "./ArticleMeta";
 import { isSafeContentUrl } from "../../utils/isSafeContentUrl.js";
 
-function ArticleCard({ article }) {
-  const {
-    title,
-    excerpt,
-    category,
-    slug,
-    coverImage,
-  } = article;
-  const coverImageUrl = isSafeContentUrl(coverImage?.url)
-    ? coverImage.url
+const MotionArticle = motion.article;
+
+function ArticleCard({ article, reveal = false }) {
+  const reduceMotion = useReducedMotion();
+  const coverImageUrl = isSafeContentUrl(article.coverImage?.url)
+    ? article.coverImage.url
     : "";
 
-  return (
-    <article className="group">
-
+  const card = (
+    <MotionArticle
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className="h-full"
+    >
       <Link
-        to={`/articles/${slug}`}
-        className="block overflow-hidden rounded-sm bg-[#E8E2D8] aspect-[16/10]"
+        to={`/articles/${article.slug}`}
+        className="group flex h-full flex-col rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
-        {coverImageUrl ? (
-          <img
-            src={coverImageUrl}
-            alt={coverImage.alt || title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#E9DED0] to-[#D6C5B3]">
-            <span className="font-serif text-5xl text-[#A65B42]/50">
-              A.
-            </span>
-          </div>
-        )}
-      </Link>
-
-      <div className="pt-5">
-
-        <div className="flex flex-wrap items-center gap-2">
-          <CategoryBadge category={category?.name ?? "Uncategorized"} />
+        <div className="relative aspect-[16/10] overflow-hidden bg-[#EEEAE2]">
+          {coverImageUrl && (
+            <img
+              src={coverImageUrl}
+              alt={article.coverImage.alt || article.title}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+            />
+          )}
         </div>
 
-        <Link to={`/articles/${slug}`}>
-          <h3 className="font-serif text-2xl font-semibold leading-snug mt-4 text-ink group-hover:text-accent transition-colors">
-            {title}
+        <div className="flex flex-1 flex-col pt-5">
+          <CategoryBadge category={article.category?.name ?? "Uncategorized"} />
+          <h3 className="mt-4 font-serif text-2xl font-semibold leading-snug text-ink transition-colors group-hover:text-accent">
+            {article.title}
           </h3>
-        </Link>
-
-        <p className="text-muted text-sm leading-7 mt-3">
-          {excerpt}
-        </p>
-
-        <div className="mt-5">
-          <ArticleMeta article={article} />
+          <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted">
+            {article.excerpt}
+          </p>
+          <div className="mt-5">
+            <ArticleMeta article={article} />
+          </div>
+          <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent">
+            Read article <ArrowRight size={15} aria-hidden="true" />
+          </span>
         </div>
+      </Link>
+    </MotionArticle>
+  );
 
-      </div>
-    </article>
+  return reveal ? (
+    <div data-scroll-reveal className="h-full">
+      {card}
+    </div>
+  ) : (
+    card
   );
 }
 

@@ -38,6 +38,14 @@ a {
   text-decoration: none;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #A65B42;
+  outline-offset: 3px;
+}
+
 ::selection {
   background: #A65B42;
   color: #FFFFFF;
