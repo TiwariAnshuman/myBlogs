@@ -97,7 +97,7 @@ function ImageUploadField({
       className={
         compact
           ? "border-t border-border bg-paper p-4"
-          : "border border-border bg-white p-5 sm:p-6"
+          : "border border-border bg-surface p-5 sm:p-6"
       }
     >
       <div>
@@ -125,7 +125,7 @@ function ImageUploadField({
             accept="image/jpeg,image/png,image/webp"
             onChange={handleFileChange}
             disabled={uploading}
-            className="mt-2 block w-full cursor-pointer text-sm text-muted file:mr-3 file:border-0 file:bg-paper file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-[#EEEAE2] disabled:cursor-not-allowed"
+            className="mt-2 block w-full cursor-pointer text-sm text-muted file:mr-3 file:border-0 file:bg-paper file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-editor disabled:cursor-not-allowed"
           />
         </div>
 

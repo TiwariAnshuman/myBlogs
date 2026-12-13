@@ -23,7 +23,7 @@ function formatUpdatedDate(value) {
 
 function RecentArticles({ articles, loading, error, onRetry }) {
   return (
-    <section className="border border-border bg-white">
+    <section className="border border-border bg-surface">
       <div className="flex flex-col gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
         <div>
           <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
@@ -95,7 +95,7 @@ function RecentArticles({ articles, loading, error, onRetry }) {
               <span
                 className={`w-fit rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
                   article.status === "published"
-                    ? "bg-[#EEF2ED] text-[#49624E]"
+                    ? "bg-successBg text-success"
                     : "bg-paper text-muted"
                 }`}
               >

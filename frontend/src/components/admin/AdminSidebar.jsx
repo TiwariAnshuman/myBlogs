@@ -56,7 +56,7 @@ function SidebarContent({
             className={({ isActive }) =>
               `group flex items-center gap-3 border-l-2 px-4 py-3 text-sm transition-colors ${
                 isActive
-                  ? "border-accent bg-[#F7F1ED] font-semibold text-accent"
+                  ? "border-accent bg-hover font-semibold text-accent"
                   : "border-transparent text-muted hover:bg-paper hover:text-ink"
               }`
             }
@@ -85,7 +85,7 @@ function SidebarContent({
           </p>
         )}
         <div className="flex min-w-0 items-center gap-3 px-1">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAD8CF] font-serif font-semibold text-accent">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-soft font-serif font-semibold text-accent">
             {initial}
           </span>
           <span className="min-w-0 flex-1 truncate text-xs text-muted">
@@ -148,7 +148,7 @@ function AdminSidebar({ isMobileOpen, onMobileClose }) {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-border bg-white px-6 py-7 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 border-r border-border bg-surface px-6 py-7 lg:flex">
         {content}
       </aside>
 
@@ -164,7 +164,7 @@ function AdminSidebar({ isMobileOpen, onMobileClose }) {
             role="dialog"
             aria-modal="true"
             aria-label="Admin navigation"
-            className="relative z-10 h-full w-[min(20rem,88vw)] bg-white px-6 pb-6 pt-5 shadow-xl"
+            className="relative z-10 h-full w-[min(20rem,88vw)] bg-surface px-6 pb-6 pt-5 shadow-xl"
           >
             <div className="mb-2 flex justify-end">
               <button

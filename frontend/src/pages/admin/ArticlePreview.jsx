@@ -11,7 +11,7 @@ function ArticlePreview() {
 
   if (!article) {
     return (
-      <section className="mx-auto max-w-3xl border border-border bg-white px-6 py-10">
+      <section className="mx-auto max-w-3xl border border-border bg-surface px-6 py-10">
         <p className="text-xs uppercase tracking-[0.2em] text-accent">
           Private preview
         </p>
@@ -35,7 +35,7 @@ function ArticlePreview() {
 
   return (
     <div className="pb-10">
-      <div className="mx-auto mb-8 flex max-w-5xl flex-wrap items-center justify-between gap-4 border border-border bg-white px-5 py-4">
+      <div className="mx-auto mb-8 flex max-w-5xl flex-wrap items-center justify-between gap-4 border border-border bg-surface px-5 py-4">
         <div className="flex items-center gap-3">
           <span className="inline-flex h-9 w-9 items-center justify-center bg-paper text-accent">
             <Eye size={17} aria-hidden="true" />

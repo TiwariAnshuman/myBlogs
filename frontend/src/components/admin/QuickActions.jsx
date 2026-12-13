@@ -37,9 +37,9 @@ function QuickActions() {
           <Link
             key={to}
             to={to}
-            className="group flex min-h-36 items-start gap-4 border border-border bg-white p-5 transition-colors hover:border-accent sm:p-6"
+            className="group flex min-h-36 items-start gap-4 border border-border bg-surface p-5 transition-colors hover:border-accent sm:p-6"
           >
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center bg-paper text-accent transition-colors group-hover:bg-[#F7F1ED]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center bg-paper text-accent transition-colors group-hover:bg-hover">
               <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
             </span>
             <span className="min-w-0">

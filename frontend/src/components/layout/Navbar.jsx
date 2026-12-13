@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 
 import SiteLogo from "./SiteLogo.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -72,6 +73,8 @@ function Navbar() {
         <div className="hidden items-center gap-8 md:flex">
           {navItems.map((item) => renderNavLink(item))}
         </div>
+
+        <ThemeToggle />
 
         <button
           type="button"

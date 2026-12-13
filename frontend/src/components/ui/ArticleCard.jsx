@@ -24,7 +24,7 @@ function ArticleCard({ article, reveal = false }) {
         to={`/articles/${article.slug}`}
         className="group flex h-full flex-col rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#EEEAE2]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-editor">
           {coverImageUrl && (
             <img
               src={coverImageUrl}

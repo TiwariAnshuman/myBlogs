@@ -86,7 +86,7 @@ function TaxonomyForm({
               type="checkbox"
               checked={form.isActive}
               onChange={(event) => onChange("isActive", event.target.checked)}
-              className="accent-[#A65B42]"
+              className="accent-accent"
             />
             Available for new articles
           </label>
@@ -333,7 +333,7 @@ function TaxonomyManager({
         {Array.from({ length: 4 }, (_, index) => (
           <div
             key={index}
-            className="h-20 animate-pulse border border-border bg-white"
+            className="h-20 animate-pulse border border-border bg-surface"
           />
         ))}
       </div>
@@ -367,7 +367,7 @@ function TaxonomyManager({
       </div>
 
       {loadError ? (
-        <section className="border border-border bg-white px-6 py-10">
+        <section className="border border-border bg-surface px-6 py-10">
           <p role="alert" className="text-sm text-accent">
             {loadError}
           </p>
@@ -385,14 +385,14 @@ function TaxonomyManager({
           {actionError && (
             <p
               role="alert"
-              className="mb-4 border border-[#E6C7BB] bg-[#FBF2EE] px-4 py-3 text-sm text-accent"
+              className="mb-4 border border-dangerBorder bg-dangerBg px-4 py-3 text-sm text-accent"
             >
               {actionError}
             </p>
           )}
 
           {formMode === "create" && (
-            <section className="mb-5 border border-border bg-white p-5 sm:p-6">
+            <section className="mb-5 border border-border bg-surface p-5 sm:p-6">
               <h2 className="font-serif text-xl font-semibold text-ink">
                 New {kind}
               </h2>
@@ -410,7 +410,7 @@ function TaxonomyManager({
             </section>
           )}
 
-          <section className="overflow-hidden border border-border bg-white">
+          <section className="overflow-hidden border border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <h2 className="font-serif text-lg font-semibold text-ink">
                 {kind === "category" ? "All categories" : "All tags"}
@@ -476,7 +476,7 @@ function TaxonomyManager({
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                                   item.isActive
-                                    ? "bg-[#EEF2ED] text-[#49624E]"
+                                    ? "bg-successBg text-success"
                                     : "bg-paper text-muted"
                                 }`}
                               >
@@ -499,7 +499,7 @@ function TaxonomyManager({
                           <div
                             role="alertdialog"
                             aria-label={`Delete ${item.name}`}
-                            className="flex flex-wrap items-center gap-2 border border-[#E6C7BB] bg-[#FBF2EE] px-3 py-2"
+                            className="flex flex-wrap items-center gap-2 border border-dangerBorder bg-dangerBg px-3 py-2"
                           >
                             <span className="mr-1 text-xs text-ink">
                               Delete “{item.name}”?
@@ -552,7 +552,7 @@ function TaxonomyManager({
                                 setActionError("");
                               }}
                               aria-label={`Delete ${item.name}`}
-                              className="inline-flex h-9 w-9 items-center justify-center text-muted hover:bg-[#F8ECE8] hover:text-accent"
+                              className="inline-flex h-9 w-9 items-center justify-center text-muted hover:bg-accentSoft hover:text-accent"
                             >
                               <Trash2 size={15} aria-hidden="true" />
                             </button>

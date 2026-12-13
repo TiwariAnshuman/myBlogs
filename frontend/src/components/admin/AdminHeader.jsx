@@ -34,7 +34,7 @@ function AdminHeader({ onMenuClick }) {
             onClick={onMenuClick}
             aria-label="Open admin navigation"
             aria-haspopup="dialog"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-white text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-surface text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
           >
             <Menu size={19} aria-hidden="true" />
           </button>
@@ -55,7 +55,7 @@ function AdminHeader({ onMenuClick }) {
           <span
             aria-label={`Signed in as ${email}`}
             title={email}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAD8CF] font-serif text-base font-semibold text-accent"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-soft font-serif text-base font-semibold text-accent"
           >
             {initial}
           </span>

@@ -135,7 +135,7 @@ function SearchPage() {
           type="search"
           defaultValue={query}
           placeholder="Try a topic or keyword..."
-          className="min-w-0 w-full max-w-2xl rounded-full border border-border bg-white px-5 py-3 text-sm text-ink outline-none focus:border-accent"
+          className="min-w-0 w-full max-w-2xl rounded-full border border-border bg-surface px-5 py-3 text-sm text-ink outline-none focus:border-accent"
         />
         <div className="flex gap-3">
           <button

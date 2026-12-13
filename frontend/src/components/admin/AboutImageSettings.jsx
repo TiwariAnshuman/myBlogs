@@ -67,7 +67,7 @@ export function ImageSlotEditor({
   return (
     <form
       onSubmit={handleSave}
-      className="grid gap-5 border border-border bg-white p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:p-6"
+      className="grid gap-5 border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_12rem] sm:p-6"
     >
       <div>
         <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
@@ -94,7 +94,7 @@ export function ImageSlotEditor({
             setError("");
             setNotice("");
           }}
-          className="mt-2 h-11 w-full border border-border bg-white px-3 text-sm text-ink outline-none focus:border-accent"
+          className="mt-2 h-11 w-full border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-accent"
         >
           <option value="">No image selected</option>
           {image.assetId &&
@@ -249,7 +249,7 @@ function AboutImageSettings({ assets }) {
           Loading About image settings…
         </p>
       ) : loadingError ? (
-        <p role="alert" className="border border-border bg-white p-4 text-sm text-accent">
+        <p role="alert" className="border border-border bg-surface p-4 text-sm text-accent">
           {loadingError}
         </p>
       ) : (

@@ -26,7 +26,7 @@ function FeaturedArticle({ article }) {
   return (
     <section
       ref={sectionRef}
-      className="border-y border-border bg-[#F8F6F1]"
+      className="border-y border-border bg-surfaceAlt"
     >
       <div className="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-16">
         <p className="mb-8 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
@@ -45,7 +45,7 @@ function FeaturedArticle({ article }) {
                   whileHover={reduceMotion ? undefined : { scale: 1.01 }}
                   whileTap={reduceMotion ? undefined : { scale: 0.995 }}
                   transition={{ duration: 0.2 }}
-                  className="block h-full overflow-hidden bg-[#EEEAE2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                  className="block h-full overflow-hidden bg-editor focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
                   <img
                     src={coverImageUrl}

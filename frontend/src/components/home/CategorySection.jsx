@@ -60,7 +60,7 @@ function CategorySection() {
   return (
     <section
       ref={sectionRef}
-      className="border-t border-border bg-[#F8F6F1]"
+      className="border-t border-border bg-surfaceAlt"
       aria-labelledby="category-heading"
     >
       <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-14">

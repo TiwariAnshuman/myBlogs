@@ -98,7 +98,7 @@ function BrandingImageSettings({ assets }) {
       ) : loadingError ? (
         <p
           role="alert"
-          className="border border-border bg-white p-4 text-sm text-accent"
+          className="border border-border bg-surface p-4 text-sm text-accent"
         >
           {loadingError}
         </p>

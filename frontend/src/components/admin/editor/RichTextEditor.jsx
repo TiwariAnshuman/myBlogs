@@ -93,7 +93,7 @@ function RichTextEditor({ content = EMPTY_DOCUMENT, onChange }) {
   return (
     <section
       aria-label="Article content editor"
-      className="tiptap-editor overflow-hidden border border-border bg-white"
+      className="tiptap-editor overflow-hidden border border-border bg-surface"
     >
       <EditorToolbar editor={editor} />
       <EditorContent editor={editor} className="px-5 py-5 sm:px-8 sm:py-7" />
@@ -106,7 +106,7 @@ function RichTextEditor({ content = EMPTY_DOCUMENT, onChange }) {
               value={imageAlt}
               onChange={(event) => setImageAlt(event.target.value)}
               maxLength={200}
-              className="mt-2 h-10 w-full border border-border bg-white px-3 text-sm font-normal text-ink outline-none focus:border-accent"
+              className="mt-2 h-10 w-full border border-border bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent"
               placeholder="Describe the image"
             />
           </label>

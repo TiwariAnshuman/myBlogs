@@ -35,7 +35,7 @@ function ToolbarButton({ editor, label, active = false, onClick, children }) {
       onClick={onClick}
       disabled={!editor}
       className={`inline-flex h-9 min-w-9 items-center justify-center border px-2 text-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 ${
-        active ? "border-accent bg-[#F7F1ED] text-accent" : "border-transparent"
+        active ? "border-accent bg-hover text-accent" : "border-transparent"
       }`}
     >
       {children}
@@ -216,7 +216,7 @@ function EditorToolbar({ editor }) {
   ];
 
   return (
-    <div className="border-b border-border bg-[#FBFAF7]">
+    <div className="border-b border-border bg-toolbar">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3">
         {groups.map((group) => (
           <div
@@ -295,7 +295,7 @@ function EditorToolbar({ editor }) {
       {dialog && (
         <form
           onSubmit={dialog === "link" ? saveLink : saveImage}
-          className="grid gap-3 border-t border-border bg-white px-4 py-4 sm:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto] sm:items-end"
+          className="grid gap-3 border-t border-border bg-surface px-4 py-4 sm:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1fr)_auto] sm:items-end"
         >
           <label className="block text-xs font-medium text-muted">
             {dialog === "link" ? "Link URL" : "Image URL"}

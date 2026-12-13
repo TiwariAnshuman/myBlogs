@@ -53,7 +53,7 @@ function AdminEditorFallback() {
   return (
     <div
       role="status"
-      className="animate-pulse border border-border bg-white p-8 text-sm text-muted"
+      className="animate-pulse border border-border bg-surface p-8 text-sm text-muted"
     >
       Opening the writing desk…
     </div>

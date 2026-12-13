@@ -70,7 +70,7 @@ function AboutPage() {
                 ? undefined
                 : `Profile photo placeholder for ${aboutContent.name}`
             }
-            className="h-52 w-44 shrink-0 overflow-hidden border border-border bg-[#EEEAE2] sm:h-60 sm:w-48 md:h-72 md:w-60"
+            className="h-52 w-44 shrink-0 overflow-hidden border border-border bg-editor sm:h-60 sm:w-48 md:h-72 md:w-60"
           >
             {showProfileImage ? (
               <img
@@ -126,7 +126,7 @@ function AboutPage() {
         </div>
 
         {showAdditionalImage && (
-          <figure className="w-full max-w-3xl overflow-hidden border border-border bg-[#EEEAE2]">
+          <figure className="w-full max-w-3xl overflow-hidden border border-border bg-editor">
             <img
               src={additionalImageUrl}
               alt={settings.aboutAdditionalImage.alt}

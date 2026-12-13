@@ -115,7 +115,7 @@ function Login() {
           </div>
         </section>
 
-        <section className="w-full max-w-lg justify-self-center border border-border bg-white px-6 py-8 shadow-[0_18px_60px_rgba(32,32,32,0.04)] sm:px-10 sm:py-11 lg:justify-self-end">
+        <section className="w-full max-w-lg justify-self-center border border-border bg-surface px-6 py-8 shadow-[0_18px_60px_rgba(32,32,32,0.04)] sm:px-10 sm:py-11 lg:justify-self-end">
           <p className="text-[11px] uppercase tracking-[0.22em] text-muted">
             Administrator sign in
           </p>
@@ -149,7 +149,7 @@ function Login() {
                 }}
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
-                className="w-full rounded-none border border-border bg-paper/50 px-4 py-3.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-white"
+                className="w-full rounded-none border border-border bg-paper/50 px-4 py-3.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-surface"
                 placeholder="you@example.com"
               />
               {fieldErrors.email && (
@@ -184,7 +184,7 @@ function Login() {
                   aria-describedby={
                     fieldErrors.password ? "password-error" : undefined
                   }
-                  className="w-full rounded-none border border-border bg-paper/50 px-4 py-3.5 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-white"
+                  className="w-full rounded-none border border-border bg-paper/50 px-4 py-3.5 pr-12 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-surface"
                   placeholder="Your password"
                 />
                 <button

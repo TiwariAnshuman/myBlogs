@@ -290,7 +290,7 @@ function ArticleDetail() {
           <div className="mx-auto max-w-6xl px-6">
             <div
               data-scroll-reveal
-              className="aspect-[16/9] overflow-hidden bg-[#EEEAE2] sm:aspect-[16/8]"
+              className="aspect-[16/9] overflow-hidden bg-editor sm:aspect-[16/8]"
             >
               <img
                 src={coverImageUrl}

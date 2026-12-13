@@ -23,7 +23,7 @@ function ProtectedRoute({ children }) {
   if (status === "unavailable") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-paper px-6 py-12">
-        <section className="w-full max-w-md border border-border bg-white px-7 py-9 sm:px-10">
+        <section className="w-full max-w-md border border-border bg-surface px-7 py-9 sm:px-10">
           <p className="text-xs uppercase tracking-[0.22em] text-accent">
             Admin access
           </p>

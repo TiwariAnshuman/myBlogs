@@ -126,7 +126,7 @@ function Images() {
             setLoadingError("");
             setActionError("");
           }}
-          className="mt-2 h-11 w-full border border-border bg-white px-3 text-sm text-ink outline-none focus:border-accent"
+          className="mt-2 h-11 w-full border border-border bg-surface px-3 text-sm text-ink outline-none focus:border-accent"
         >
           {imageFolders.map((item) => (
             <option key={item.value} value={item.value}>
@@ -177,7 +177,7 @@ function Images() {
             Loading images…
           </p>
         ) : loadingError ? (
-          <div className="border border-border bg-white p-5">
+          <div className="border border-border bg-surface p-5">
             <p role="alert" className="text-sm leading-6 text-accent">
               {loadingError}
             </p>
@@ -190,7 +190,7 @@ function Images() {
             </button>
           </div>
         ) : assets.length === 0 ? (
-          <div className="flex min-h-40 flex-col items-center justify-center border border-dashed border-border bg-white px-5 text-center">
+          <div className="flex min-h-40 flex-col items-center justify-center border border-dashed border-border bg-surface px-5 text-center">
             <ImageIcon
               size={22}
               strokeWidth={1.5}
@@ -209,7 +209,7 @@ function Images() {
             {assets.map((asset) => (
               <li
                 key={asset.id}
-                className="overflow-hidden border border-border bg-white"
+                className="overflow-hidden border border-border bg-surface"
               >
                 <img
                   src={asset.url}

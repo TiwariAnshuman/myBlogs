@@ -136,7 +136,7 @@ function Dashboard() {
         </div>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -right-6 -top-20 hidden select-none font-serif text-[18rem] leading-none text-[#EAE5DC]/60 lg:block"
+          className="pointer-events-none absolute -right-6 -top-20 hidden select-none font-serif text-[18rem] leading-none text-ink/60 lg:block"
         >
           A.
         </span>

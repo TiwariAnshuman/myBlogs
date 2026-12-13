@@ -161,7 +161,7 @@ function ArticlesPage() {
           maxLength={120}
           defaultValue={query}
           placeholder="Search articles..."
-          className="min-w-0 w-full max-w-xl rounded-full border border-border bg-white px-5 py-3 text-sm text-ink outline-none transition-colors focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-w-0 w-full max-w-xl rounded-full border border-border bg-surface px-5 py-3 text-sm text-ink outline-none transition-colors focus:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <div className="flex gap-3">
           <button

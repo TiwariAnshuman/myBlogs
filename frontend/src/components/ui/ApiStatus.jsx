@@ -11,7 +11,7 @@ function ApiStatus({ loading, error, onRetry, loadingMessage = "Loading..." }) {
     return (
       <div
         role="alert"
-        className="my-8 border border-border bg-white/60 px-6 py-5"
+        className="my-8 border border-border bg-surface/60 px-6 py-5"
       >
         <p className="text-sm leading-6 text-muted">{error}</p>
         {onRetry && (

@@ -145,14 +145,14 @@ function SocialLinksSettings() {
       ) : loadingError ? (
         <p
           role="alert"
-          className="border border-border bg-white p-4 text-sm text-accent"
+          className="border border-border bg-surface p-4 text-sm text-accent"
         >
           {loadingError}
         </p>
       ) : (
         <form
           onSubmit={handleSave}
-          className="border border-border bg-white p-5 sm:p-6"
+          className="border border-border bg-surface p-5 sm:p-6"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map(({ field, label, type, autoComplete }) => (

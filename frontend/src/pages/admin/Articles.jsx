@@ -51,13 +51,13 @@ function StatusBadge({ status }) {
   return (
     <span
       className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${
-        published ? "bg-[#EEF2ED] text-[#49624E]" : "bg-paper text-muted"
+        published ? "bg-successBg text-success" : "bg-paper text-muted"
       }`}
     >
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${
-          published ? "bg-[#66816A]" : "bg-[#A6A098]"
+          published ? "bg-success" : "bg-muted"
         }`}
       />
       {published ? "Published" : "Draft"}
@@ -118,7 +118,7 @@ function ArticleActions({
             : `Delete ${article.title}`
         }
         title="Delete article"
-        className="inline-flex h-9 w-9 items-center justify-center text-muted transition-colors hover:bg-[#F8ECE8] hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-9 w-9 items-center justify-center text-muted transition-colors hover:bg-accentSoft hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busyType === "delete" ? (
           <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
@@ -136,7 +136,7 @@ function ArticleSkeleton() {
       {Array.from({ length: 5 }, (_, index) => (
         <div
           key={index}
-          className="h-[5.25rem] animate-pulse border border-border bg-white"
+          className="h-[5.25rem] animate-pulse border border-border bg-surface"
         />
       ))}
     </div>
@@ -145,7 +145,7 @@ function ArticleSkeleton() {
 
 function EmptyArticles({ filtered, onClearFilters }) {
   return (
-    <div className="border border-border bg-white px-5 py-12 text-center sm:px-8">
+    <div className="border border-border bg-surface px-5 py-12 text-center sm:px-8">
       <span className="mx-auto inline-flex h-12 w-12 items-center justify-center bg-paper text-accent">
         <FileText size={20} aria-hidden="true" />
       </span>
@@ -193,7 +193,7 @@ function ArticleRow({
 
   if (mobile) {
     return (
-      <li className="border border-border bg-white p-4">
+      <li className="border border-border bg-surface p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link
@@ -658,8 +658,8 @@ function AdminArticles() {
           role={actionFeedback.type === "error" ? "alert" : "status"}
           className={`flex items-start gap-2 border px-4 py-3 text-sm ${
             actionFeedback.type === "error"
-              ? "border-[#D9B6A9] bg-[#F8ECE8] text-accent"
-              : "border-[#C9D3C7] bg-[#EEF2ED] text-[#49624E]"
+              ? "border-dangerBorder bg-accentSoft text-accent"
+              : "border-successBorder bg-successBg text-success"
           }`}
         >
           {actionFeedback.type === "error" ? (
@@ -673,7 +673,7 @@ function AdminArticles() {
 
       <section
         aria-label="Article filters"
-        className="border border-border bg-white p-4 sm:p-5"
+        className="border border-border bg-surface p-4 sm:p-5"
       >
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(14rem,1.7fr)_minmax(10rem,1fr)_minmax(11rem,1fr)_minmax(11rem,1fr)_auto]">
           <label className="relative block">
@@ -688,7 +688,7 @@ function AdminArticles() {
               value={filters.search}
               onChange={(event) => updateFilter("search", event.target.value)}
               placeholder="Search by title"
-              className="h-11 w-full border border-border bg-paper pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:bg-white"
+              className="h-11 w-full border border-border bg-paper pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent focus:bg-surface"
             />
           </label>
 
@@ -697,7 +697,7 @@ function AdminArticles() {
             <select
               value={filters.status}
               onChange={(event) => updateFilter("status", event.target.value)}
-              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-surface"
             >
               <option value="all">All statuses</option>
               <option value="draft">Drafts</option>
@@ -711,7 +711,7 @@ function AdminArticles() {
               value={filters.category}
               onChange={(event) => updateFilter("category", event.target.value)}
               disabled={categoriesLoading || Boolean(categoriesError)}
-              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
             >
               <option value="">All categories</option>
               {categories.map((category) => (
@@ -727,7 +727,7 @@ function AdminArticles() {
             <select
               value={filters.sort}
               onChange={(event) => updateFilter("sort", event.target.value)}
-              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+              className="h-11 w-full border border-border bg-paper px-3 text-sm text-ink outline-none focus:border-accent focus:bg-surface"
             >
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
@@ -781,7 +781,7 @@ function AdminArticles() {
         {error ? (
           <div
             role="alert"
-            className="flex items-start gap-3 border border-[#D9B6A9] bg-white px-5 py-5 text-sm text-accent"
+            className="flex items-start gap-3 border border-dangerBorder bg-surface px-5 py-5 text-sm text-accent"
           >
             <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
@@ -804,9 +804,9 @@ function AdminArticles() {
           />
         ) : (
           <>
-            <div className="hidden overflow-x-auto border border-border bg-white lg:block">
+            <div className="hidden overflow-x-auto border border-border bg-surface lg:block">
               <table className="w-full min-w-[1050px] border-collapse text-left">
-                <thead className="bg-[#FBFAF7]">
+                <thead className="bg-toolbar">
                   <tr className="text-[10px] uppercase tracking-[0.14em] text-muted">
                     <th scope="col" className="px-4 py-3 font-semibold">Title</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Category</th>
@@ -871,7 +871,7 @@ function AdminArticles() {
             aria-modal="true"
             aria-labelledby="delete-article-title"
             aria-describedby="delete-article-description"
-            className="w-full max-w-md border border-border bg-white p-6 shadow-xl sm:p-8"
+            className="w-full max-w-md border border-border bg-surface p-6 shadow-xl sm:p-8"
           >
             <p className="text-[10px] uppercase tracking-[0.2em] text-accent">
               Delete article

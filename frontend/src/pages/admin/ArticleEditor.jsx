@@ -414,16 +414,16 @@ function ArticleEditor() {
   if (loading) {
     return (
       <div role="status" className="space-y-5">
-        <div className="h-8 w-64 animate-pulse bg-white" />
-        <div className="h-20 animate-pulse border border-border bg-white" />
-        <div className="h-[28rem] animate-pulse border border-border bg-white" />
+        <div className="h-8 w-64 animate-pulse bg-surface" />
+        <div className="h-20 animate-pulse border border-border bg-surface" />
+        <div className="h-[28rem] animate-pulse border border-border bg-surface" />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <section className="border border-border bg-white px-6 py-10">
+      <section className="border border-border bg-surface px-6 py-10">
         <h1 className="font-serif text-3xl text-ink">Editor unavailable</h1>
         <p role="alert" className="mt-3 text-sm text-accent">
           {loadError}
@@ -461,7 +461,7 @@ function ArticleEditor() {
           <button
             type="button"
             onClick={handlePreview}
-            className="inline-flex h-10 items-center gap-2 border border-border bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-10 items-center gap-2 border border-border bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
           >
             <Eye size={15} aria-hidden="true" />
             Preview
@@ -472,7 +472,7 @@ function ArticleEditor() {
                 type="button"
                 onClick={() => saveArticle("draft")}
                 disabled={Boolean(savingStatus)}
-                className="inline-flex h-10 items-center gap-2 border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
               >
                 {savingStatus === "draft" ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -501,7 +501,7 @@ function ArticleEditor() {
                 type="button"
                 onClick={() => saveArticle("draft")}
                 disabled={Boolean(savingStatus)}
-                className="inline-flex h-10 items-center gap-2 border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
               >
                 {savingStatus === "draft" ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -531,7 +531,7 @@ function ArticleEditor() {
       {saveNotice && (
         <p
           role="status"
-          className="mb-5 border border-[#CED8CC] bg-[#F0F4EF] px-4 py-3 text-sm text-[#49624E]"
+          className="mb-5 border border-border bg-successBg px-4 py-3 text-sm text-success"
         >
           {saveNotice}
         </p>
@@ -539,7 +539,7 @@ function ArticleEditor() {
       {saveError && (
         <p
           role="alert"
-          className="mb-5 border border-[#E6C7BB] bg-[#FBF2EE] px-4 py-3 text-sm text-accent"
+          className="mb-5 border border-dangerBorder bg-dangerBg px-4 py-3 text-sm text-accent"
         >
           {saveError}
         </p>
@@ -552,7 +552,7 @@ function ArticleEditor() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
-          <section className="border border-border bg-white p-5 sm:p-7">
+          <section className="border border-border bg-surface p-5 sm:p-7">
             <h2 className="font-serif text-xl font-semibold text-ink">
               Article details
             </h2>
@@ -568,7 +568,7 @@ function ArticleEditor() {
                 onChange={(event) => handleTitleChange(event.target.value)}
                 maxLength={150}
                 aria-invalid={Boolean(fieldErrors.title)}
-                className="mt-2 h-12 w-full border border-border px-3 text-base text-ink outline-none transition-colors placeholder:text-[#A6A098] focus:border-accent"
+                className="mt-2 h-12 w-full border border-border px-3 text-base text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
                 placeholder="Give your story a title"
               />
               <FieldError>{fieldErrors.title}</FieldError>
@@ -601,7 +601,7 @@ function ArticleEditor() {
                 maxLength={300}
                 rows={3}
                 aria-invalid={Boolean(fieldErrors.excerpt)}
-                className="mt-2 w-full resize-y border border-border px-3 py-3 text-sm leading-6 text-ink outline-none transition-colors placeholder:text-[#A6A098] focus:border-accent"
+                className="mt-2 w-full resize-y border border-border px-3 py-3 text-sm leading-6 text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
                 placeholder="A short introduction to your article"
               />
               <span className="mt-1 block text-right text-[11px] font-normal text-muted">
@@ -611,7 +611,7 @@ function ArticleEditor() {
             </label>
           </section>
 
-          <section className="border border-border bg-white">
+          <section className="border border-border bg-surface">
             <div className="border-b border-border px-5 py-4 sm:px-7">
               <h2 className="font-serif text-xl font-semibold text-ink">
                 Article body
@@ -629,7 +629,7 @@ function ArticleEditor() {
         </div>
 
         <aside className="space-y-6">
-          <section className="border border-border bg-white p-5">
+          <section className="border border-border bg-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-ink">
               Organization
             </h2>
@@ -640,7 +640,7 @@ function ArticleEditor() {
                 value={form.category}
                 onChange={(event) => updateField("category", event.target.value)}
                 aria-invalid={Boolean(fieldErrors.category)}
-                className="mt-2 h-10 w-full border border-border bg-white px-3 text-sm font-normal text-ink outline-none focus:border-accent"
+                className="mt-2 h-10 w-full border border-border bg-surface px-3 text-sm font-normal text-ink outline-none focus:border-accent"
               >
                 <option value="">Choose a category</option>
                 {categories.map((category) => (
@@ -685,7 +685,7 @@ function ArticleEditor() {
                         type="checkbox"
                         checked={form.tags.includes(tag._id)}
                         onChange={() => toggleTag(tag._id)}
-                        className="accent-[#A65B42]"
+                        className="accent-accent"
                       />
                       {tag.name}
                     </label>
@@ -700,7 +700,7 @@ function ArticleEditor() {
             </fieldset>
           </section>
 
-          <section className="border border-border bg-white p-5">
+          <section className="border border-border bg-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-ink">
               Cover image
             </h2>
@@ -765,7 +765,7 @@ function ArticleEditor() {
             )}
           </section>
 
-          <section className="border border-border bg-white p-5">
+          <section className="border border-border bg-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-ink">
               Search appearance
             </h2>
@@ -810,7 +810,7 @@ function ArticleEditor() {
               type="button"
               onClick={() => saveArticle("draft")}
               disabled={Boolean(savingStatus)}
-              className="inline-flex h-10 items-center gap-2 border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-2 border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
             >
               Save as draft
             </button>
@@ -835,7 +835,7 @@ function ArticleEditor() {
               type="button"
               onClick={() => saveArticle("published")}
               disabled={Boolean(savingStatus)}
-              className="inline-flex h-10 items-center gap-2 border border-border bg-white px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-2 border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
             >
               Publish
             </button>

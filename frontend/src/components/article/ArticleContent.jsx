@@ -50,7 +50,7 @@ function renderText(node, key) {
         return (
           <code
             key={`${key}-mark-${index}`}
-            className="rounded bg-[#EEEAE2] px-1.5 py-0.5 font-mono text-[0.9em] text-ink"
+            className="rounded bg-editor px-1.5 py-0.5 font-mono text-[0.9em] text-ink"
           >
             {child}
           </code>
@@ -163,7 +163,7 @@ function renderNode(node, key) {
       return (
         <pre
           key={key}
-          className="overflow-x-auto rounded-sm bg-[#EEEAE2] p-4 text-sm leading-7 text-ink sm:p-5"
+          className="overflow-x-auto rounded-sm bg-editor p-4 text-sm leading-7 text-ink sm:p-5"
         >
           <code>{children}</code>
         </pre>
