@@ -3,7 +3,14 @@ import { z } from "zod";
 import Admin from "../models/Admin.js";
 import Article from "../models/Article.js";
 import Category from "../models/Category.js";
+import ImageAsset from "../models/ImageAsset.js";
+import SiteSettings from "../models/SiteSettings.js";
 import Tag from "../models/Tag.js";
+import { deleteImage } from "../services/cloudinaryService.js";
+import {
+  getArticleImageReferences,
+  getRemovedImagePublicIds,
+} from "../utils/articleImageAssets.js";
 import {
   isValidObjectId,
   sendValidationError,
@@ -74,7 +81,12 @@ function isValidTiptapNode(node, state, depth = 0) {
     (!isSafeContentUrl(node.attrs?.src) ||
       (node.attrs.alt !== undefined &&
         node.attrs.alt !== null &&
-        typeof node.attrs.alt !== "string"))
+        typeof node.attrs.alt !== "string") ||
+      (node.attrs?.publicId !== undefined &&
+        node.attrs.publicId !== null &&
+        (typeof node.attrs.publicId !== "string" ||
+          !node.attrs.publicId.trim() ||
+          node.attrs.publicId.length > 255)))
   ) {
     return false;
   }
@@ -288,6 +300,148 @@ async function validateReferences({ category, tags }, res) {
   }
 
   return true;
+}
+
+async function resolveOwnedImageAssets(references, adminId, res) {
+  const uniqueReferences = [
+    ...new Map(
+      references.map((reference) => [
+        `${reference.folder}:${reference.publicId}`,
+        reference,
+      ])
+    ).values(),
+  ];
+
+  if (uniqueReferences.length === 0) {
+    return new Map();
+  }
+
+  const assets = await ImageAsset.find({
+    owner: adminId,
+    $or: uniqueReferences.map(({ publicId, folder }) => ({
+      publicId,
+      folder,
+    })),
+  })
+    .select("publicId folder url")
+    .lean();
+  const validReferences = new Set(
+    assets.map((asset) => `${asset.folder}:${asset.publicId}`)
+  );
+
+  if (
+    uniqueReferences.some(
+      (reference) =>
+        !validReferences.has(`${reference.folder}:${reference.publicId}`)
+    )
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "One or more uploaded images are invalid.",
+    });
+    return null;
+  }
+
+  return new Map(
+    assets.map((asset) => [
+      `${asset.folder}:${asset.publicId}`,
+      asset,
+    ])
+  );
+}
+
+function normalizeContentImageUrls(node, assets) {
+  if (Array.isArray(node)) {
+    return node.map((child) => normalizeContentImageUrls(child, assets));
+  }
+
+  if (!isPlainObject(node)) {
+    return node;
+  }
+
+  const normalizedNode = { ...node };
+  if (Array.isArray(node.content)) {
+    normalizedNode.content = node.content.map((child) =>
+      normalizeContentImageUrls(child, assets)
+    );
+  }
+
+  if (node.type === "image" && typeof node.attrs?.publicId === "string") {
+    const asset = assets.get(`content:${node.attrs.publicId.trim()}`);
+    if (asset) {
+      normalizedNode.attrs = {
+        ...node.attrs,
+        src: asset.url,
+        publicId: asset.publicId,
+      };
+    }
+  }
+
+  return normalizedNode;
+}
+
+function normalizeCoverImage(coverImage, assets) {
+  if (!coverImage || typeof coverImage.publicId !== "string") {
+    return coverImage;
+  }
+
+  const asset = assets.get(`articles:${coverImage.publicId.trim()}`);
+  return asset
+    ? { ...coverImage, url: asset.url, publicId: asset.publicId }
+    : coverImage;
+}
+
+async function cleanupUnusedImageAssets(publicIds, ownerId) {
+  const result = { deleted: [], failed: [] };
+  const uniquePublicIds = [...new Set(publicIds)];
+
+  if (uniquePublicIds.length === 0) {
+    return result;
+  }
+
+  const assets = await ImageAsset.find({
+    owner: ownerId,
+    publicId: { $in: uniquePublicIds },
+  })
+    .select("_id publicId folder")
+    .lean();
+
+  for (const asset of assets) {
+    try {
+      const [articleInUse, settingsInUse] = await Promise.all([
+        Article.exists({
+          $or: [
+            { cloudinaryPublicIds: asset.publicId },
+            { "coverImage.publicId": asset.publicId },
+          ],
+        }),
+        SiteSettings.exists({
+          $or: [
+            { "aboutProfileImage.publicId": asset.publicId },
+            { "aboutAdditionalImage.publicId": asset.publicId },
+            { "logo.publicId": asset.publicId },
+            { "favicon.publicId": asset.publicId },
+          ],
+        }),
+      ]);
+
+      if (articleInUse || settingsInUse) {
+        continue;
+      }
+
+      await deleteImage(asset.publicId, { folder: asset.folder });
+      await ImageAsset.deleteOne({ _id: asset._id, owner: ownerId });
+      result.deleted.push(asset._id.toString());
+    } catch (error) {
+      console.error(
+        "Could not clean up an unused Cloudinary image:",
+        error
+      );
+      result.failed.push(asset._id.toString());
+    }
+  }
+
+  return result;
 }
 
 async function resolveCreatedBy(req, res) {
@@ -566,14 +720,39 @@ export async function createArticle(req, res) {
     return;
   }
 
-  const { status, ...editableFields } = parsed.data;
+  const imageReferences = getArticleImageReferences({
+    coverImage: parsed.data.coverImage,
+    content,
+  });
+  const imageAssets = await resolveOwnedImageAssets(
+    imageReferences,
+    createdBy,
+    res
+  );
+  if (!imageAssets) {
+    return;
+  }
+
+  const normalizedContent = normalizeContentImageUrls(content, imageAssets);
+  const editableFields = { ...parsed.data };
+  if (parsed.data.coverImage) {
+    editableFields.coverImage = normalizeCoverImage(
+      parsed.data.coverImage,
+      imageAssets
+    );
+  }
+  const { status } = editableFields;
+  delete editableFields.status;
   const article = await Article.create({
     ...editableFields,
-    content,
+    content: normalizedContent,
     tags: parsed.data.tags ?? [],
+    cloudinaryPublicIds: [
+      ...new Set(imageReferences.map((reference) => reference.publicId)),
+    ],
     status,
     publishedAt: status === "published" ? new Date() : null,
-    searchText: extractTiptapText(content).trim(),
+    searchText: extractTiptapText(normalizedContent).trim(),
     createdBy,
   });
 
@@ -615,11 +794,34 @@ export async function updateArticle(req, res) {
   }
 
   const nextStatus = parsed.data.status ?? existingArticle.status;
+  const existingCoverImage = existingArticle.coverImage ?? {};
+  let nextCoverImage = Object.hasOwn(parsed.data, "coverImage")
+    ? {
+        url: parsed.data.coverImage.url ?? existingCoverImage.url ?? "",
+        publicId:
+          parsed.data.coverImage.publicId ??
+          existingCoverImage.publicId ??
+          "",
+        alt: parsed.data.coverImage.alt ?? existingCoverImage.alt ?? "",
+      }
+    : existingCoverImage;
   const nextCategory = Object.hasOwn(parsed.data, "category")
     ? parsed.data.category
     : existingArticle.category;
-  const nextContent =
+  let nextContent =
     parsed.data.content ?? existingArticle.content ?? emptyTiptapDocument;
+  const previousImageReferences = getArticleImageReferences({
+    coverImage: existingCoverImage,
+    content: existingArticle.content,
+  });
+  const nextImageReferences = getArticleImageReferences({
+    coverImage: nextCoverImage,
+    content: nextContent,
+  });
+  const removedImagePublicIds = getRemovedImagePublicIds(
+    previousImageReferences,
+    nextImageReferences
+  );
 
   if (
     nextStatus === "published" &&
@@ -642,10 +844,30 @@ export async function updateArticle(req, res) {
     return;
   }
 
+  const imageAssets = await resolveOwnedImageAssets(
+    nextImageReferences,
+    req.admin._id,
+    res
+  );
+  if (!imageAssets) {
+    return;
+  }
+  nextCoverImage = normalizeCoverImage(nextCoverImage, imageAssets);
+  nextContent = normalizeContentImageUrls(nextContent, imageAssets);
+
   const updates = { ...parsed.data };
+  if (Object.hasOwn(parsed.data, "coverImage")) {
+    updates.coverImage = nextCoverImage;
+  }
+  if (Object.hasOwn(parsed.data, "content")) {
+    updates.content = nextContent;
+  }
+  updates.cloudinaryPublicIds = [
+    ...new Set(nextImageReferences.map((reference) => reference.publicId)),
+  ];
 
   if (parsed.data.content) {
-    updates.searchText = extractTiptapText(parsed.data.content).trim();
+    updates.searchText = extractTiptapText(nextContent).trim();
   }
 
   if (parsed.data.status === "draft") {
@@ -673,9 +895,18 @@ export async function updateArticle(req, res) {
     });
   }
 
+  const imageCleanup = await cleanupUnusedImageAssets(
+    removedImagePublicIds,
+    req.admin._id
+  );
+
   return res.status(200).json({
     success: true,
-    data: { article },
+    message:
+      imageCleanup.failed.length > 0
+        ? "Article updated, but some old images could not be removed."
+        : "Article updated.",
+    data: { article, imageCleanup },
   });
 }
 
@@ -689,7 +920,7 @@ export async function deleteArticle(req, res) {
     });
   }
 
-  const article = await Article.findByIdAndDelete(id).select("_id").lean();
+  const article = await Article.findByIdAndDelete(id).lean();
 
   if (!article) {
     return res.status(404).json({
@@ -698,8 +929,17 @@ export async function deleteArticle(req, res) {
     });
   }
 
+  const imageCleanup = await cleanupUnusedImageAssets(
+    getArticleImageReferences(article).map((reference) => reference.publicId),
+    req.admin._id
+  );
+
   return res.status(200).json({
     success: true,
-    data: { deletedId: id },
+    message:
+      imageCleanup.failed.length > 0
+        ? "Article deleted, but some images could not be removed."
+        : "Article deleted.",
+    data: { deletedId: id, imageCleanup },
   });
 }

@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   FileText,
   FolderOpen,
+  Image as ImageIcon,
   LayoutDashboard,
   LogOut,
   PenLine,
@@ -20,6 +21,7 @@ const navigationItems = [
   { label: "Write Article", to: "/admin/articles/new", icon: PenLine, end: true },
   { label: "Categories", to: "/admin/categories", icon: FolderOpen, end: true },
   { label: "Tags", to: "/admin/tags", icon: Tags, end: true },
+  { label: "Images", to: "/admin/images", icon: ImageIcon, end: true },
 ];
 
 function SidebarContent({

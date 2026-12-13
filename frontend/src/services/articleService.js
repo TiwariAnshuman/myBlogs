@@ -37,7 +37,10 @@ export async function createArticle(article) {
 
 export async function updateArticle(id, updates) {
   const response = await apiClient.patch(`/articles/${encodeURIComponent(id)}`, updates);
-  return response.data.data.article;
+  return {
+    ...response.data.data.article,
+    imageCleanup: response.data.data.imageCleanup,
+  };
 }
 
 export async function publishArticle(id) {

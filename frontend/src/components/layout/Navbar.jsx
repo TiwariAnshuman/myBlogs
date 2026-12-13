@@ -3,6 +3,8 @@ import { Link, NavLink } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 
+import SiteLogo from "./SiteLogo.jsx";
+
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -58,9 +60,13 @@ function Navbar() {
       >
         <Link
           to="/"
-          className="font-serif text-lg font-bold tracking-tight text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-xl"
+          aria-label="Anshuman Tiwari home"
+          className="flex min-w-0 items-center font-serif text-lg font-bold tracking-tight text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:text-xl"
         >
-          Anshuman Tiwari<span className="text-accent">.</span>
+          <SiteLogo
+            fallbackClassName="whitespace-nowrap"
+            imageClassName="max-h-12 max-w-[11rem] object-contain sm:max-w-[14rem]"
+          />
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">

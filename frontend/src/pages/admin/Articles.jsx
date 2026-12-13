@@ -566,7 +566,7 @@ function AdminArticles() {
     setActionFeedback(null);
 
     try {
-      await deleteArticle(article._id);
+      const deletion = await deleteArticle(article._id);
       setArticles((current) =>
         current.filter((item) => item._id !== article._id)
       );
@@ -577,7 +577,9 @@ function AdminArticles() {
       setPendingDelete(null);
       setActionFeedback({
         type: "success",
-        message: `"${article.title}" was deleted.`,
+        message: deletion.imageCleanup?.failed?.length
+          ? `"${article.title}" was deleted, but some associated images could not be removed.`
+          : `"${article.title}" was deleted.`,
       });
       setLoading(true);
       setError("");

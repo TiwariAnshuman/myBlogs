@@ -18,6 +18,7 @@ import AdminArticlesPage from "./pages/admin/Articles.jsx";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 import Categories from "./pages/admin/Categories.jsx";
 import Tags from "./pages/admin/Tags.jsx";
+import { SiteSettingsProvider } from "./context/SiteSettingsContext.jsx";
 
 const HomePage = lazy(() => import("./pages/HomePage.jsx"));
 const ArticlesPage = lazy(() => import("./pages/ArticlesPage.jsx"));
@@ -28,6 +29,7 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 const ArticleEditor = lazy(() => import("./pages/admin/ArticleEditor.jsx"));
 const ArticlePreview = lazy(() => import("./pages/admin/ArticlePreview.jsx"));
+const AdminImages = lazy(() => import("./pages/admin/Images.jsx"));
 
 function PageFallback({ message = "Loading page..." }) {
   return (
@@ -74,82 +76,91 @@ function PublicLayout() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<LazyPage Page={HomePage} />} />
-          <Route path="/articles" element={<LazyPage Page={ArticlesPage} />} />
+    <SiteSettingsProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LazyPage Page={HomePage} />} />
+            <Route
+              path="/articles"
+              element={<LazyPage Page={ArticlesPage} />}
+            />
+            <Route
+              path="/articles/:slug"
+              element={<LazyPage Page={ArticleDetail} />}
+            />
+            <Route
+              path="/category/:category"
+              element={<LazyPage Page={CategoryPage} />}
+            />
+            <Route path="/search" element={<LazyPage Page={SearchPage} />} />
+            <Route path="/about" element={<LazyPage Page={AboutPage} />} />
+            <Route path="/404" element={<LazyPage Page={NotFoundPage} />} />
+            <Route path="*" element={<LazyPage Page={NotFoundPage} />} />
+          </Route>
+          <Route path="/admin/login" element={<Login />} />
           <Route
-            path="/articles/:slug"
-            element={<LazyPage Page={ArticleDetail} />}
-          />
-          <Route
-            path="/category/:category"
-            element={<LazyPage Page={CategoryPage} />}
-          />
-          <Route path="/search" element={<LazyPage Page={SearchPage} />} />
-          <Route path="/about" element={<LazyPage Page={AboutPage} />} />
-          <Route path="/404" element={<LazyPage Page={NotFoundPage} />} />
-          <Route path="*" element={<LazyPage Page={NotFoundPage} />} />
-        </Route>
-        <Route path="/admin/login" element={<Login />} />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="articles" element={<AdminArticlesPage />} />
-          <Route
-            path="articles/new"
+            path="/admin"
             element={
-              <Suspense fallback={<AdminEditorFallback />}>
-                <ArticleEditor />
-              </Suspense>
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
             }
-          />
-          <Route
-            path="articles/new/preview"
-            element={
-              <Suspense fallback={<AdminEditorFallback />}>
-                <ArticlePreview />
-              </Suspense>
-            }
-          />
-          <Route
-            path="articles/:articleId/edit"
-            element={
-              <Suspense fallback={<AdminEditorFallback />}>
-                <ArticleEditor />
-              </Suspense>
-            }
-          />
-          <Route
-            path="articles/:articleId/preview"
-            element={
-              <Suspense fallback={<AdminEditorFallback />}>
-                <ArticlePreview />
-              </Suspense>
-            }
-          />
-          <Route path="categories" element={<Categories />} />
-          <Route path="tags" element={<Tags />} />
-          <Route
-            path="*"
-            element={
-              <AdminPlaceholder
-                title="Page not found"
-                description="This admin page has not been created."
-              />
-            }
-          />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+          >
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="articles" element={<AdminArticlesPage />} />
+            <Route
+              path="articles/new"
+              element={
+                <Suspense fallback={<AdminEditorFallback />}>
+                  <ArticleEditor />
+                </Suspense>
+              }
+            />
+            <Route
+              path="articles/new/preview"
+              element={
+                <Suspense fallback={<AdminEditorFallback />}>
+                  <ArticlePreview />
+                </Suspense>
+              }
+            />
+            <Route
+              path="articles/:articleId/edit"
+              element={
+                <Suspense fallback={<AdminEditorFallback />}>
+                  <ArticleEditor />
+                </Suspense>
+              }
+            />
+            <Route
+              path="articles/:articleId/preview"
+              element={
+                <Suspense fallback={<AdminEditorFallback />}>
+                  <ArticlePreview />
+                </Suspense>
+              }
+            />
+            <Route path="categories" element={<Categories />} />
+            <Route path="tags" element={<Tags />} />
+            <Route
+              path="images"
+              element={<LazyPage Page={AdminImages} />}
+            />
+            <Route
+              path="*"
+              element={
+                <AdminPlaceholder
+                  title="Page not found"
+                  description="This admin page has not been created."
+                />
+              }
+            />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </SiteSettingsProvider>
   );
 }
 

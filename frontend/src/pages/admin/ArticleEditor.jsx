@@ -10,6 +10,7 @@ import {
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import RichTextEditor from "../../components/admin/editor/RichTextEditor.jsx";
+import ImageUploadField from "../../components/admin/ImageUploadField.jsx";
 import { getApiErrorMessage } from "../../services/api.js";
 import {
   createArticle,
@@ -33,6 +34,7 @@ function createEmptyForm() {
     category: "",
     tags: [],
     coverImageUrl: "",
+    coverImagePublicId: "",
     coverImageAlt: "",
     seoTitle: "",
     seoDescription: "",
@@ -54,6 +56,7 @@ function articleToForm(article) {
       typeof tag === "string" ? tag : tag._id
     ),
     coverImageUrl: article.coverImage?.url ?? "",
+    coverImagePublicId: article.coverImage?.publicId ?? "",
     coverImageAlt: article.coverImage?.alt ?? "",
     seoTitle: article.seo?.title ?? "",
     seoDescription: article.seo?.description ?? "",
@@ -270,6 +273,26 @@ function ArticleEditor() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
+  function updateCoverImageUrl(value) {
+    setSaveNotice("");
+    setFieldErrors((current) => ({ ...current, coverImageUrl: "" }));
+    setForm((current) => ({
+      ...current,
+      coverImageUrl: value,
+      coverImagePublicId: "",
+    }));
+  }
+
+  function applyUploadedCoverImage(asset) {
+    setSaveNotice("");
+    setFieldErrors((current) => ({ ...current, coverImageUrl: "" }));
+    setForm((current) => ({
+      ...current,
+      coverImageUrl: asset.url,
+      coverImagePublicId: asset.publicId,
+    }));
+  }
+
   function handleTitleChange(value) {
     setSaveNotice("");
     setFieldErrors((current) => ({ ...current, title: "" }));
@@ -321,6 +344,7 @@ function ArticleEditor() {
       tags: form.tags,
       coverImage: {
         url: form.coverImageUrl.trim(),
+        publicId: form.coverImagePublicId.trim(),
         alt: form.coverImageAlt.trim(),
       },
       seo: {
@@ -338,20 +362,18 @@ function ArticleEditor() {
       setForm(savedForm);
       setInitialSnapshot(serializeForm(savedForm));
       setFieldErrors({});
-      setSaveNotice(
-        savedArticle.status === "published"
+      const notice = savedArticle.imageCleanup?.failed?.length
+        ? "Article saved, but some old images could not be removed."
+        : savedArticle.status === "published"
           ? "Article published successfully."
-          : "Draft saved successfully."
-      );
+          : "Draft saved successfully.";
+      setSaveNotice(notice);
 
       if (!articleId) {
         navigate(`/admin/articles/${savedArticle._id}/edit`, {
           replace: true,
           state: {
-            notice:
-              savedArticle.status === "published"
-                ? "Article published successfully."
-                : "Draft saved successfully.",
+            notice,
           },
         });
       }
@@ -682,15 +704,34 @@ function ArticleEditor() {
             <h2 className="font-serif text-lg font-semibold text-ink">
               Cover image
             </h2>
+            <div className="mt-4 flex aspect-[16/9] items-center justify-center overflow-hidden border border-border bg-paper">
+              {form.coverImageUrl ? (
+                <img
+                  src={form.coverImageUrl}
+                  alt={form.coverImageAlt || "Article cover image preview"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <p className="px-4 text-center text-xs text-muted">
+                  No cover image selected.
+                </p>
+              )}
+            </div>
+            <div className="mt-4">
+              <ImageUploadField
+                folder="articles"
+                onUploaded={applyUploadedCoverImage}
+                compact
+                compactLabel="cover image"
+              />
+            </div>
             <label className="mt-4 block text-xs font-semibold text-ink">
-              Image URL
+              Image URL (optional)
               <input
                 type="text"
                 inputMode="url"
                 value={form.coverImageUrl}
-                onChange={(event) =>
-                  updateField("coverImageUrl", event.target.value)
-                }
+                onChange={(event) => updateCoverImageUrl(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.coverImageUrl)}
                 className="mt-2 h-10 w-full border border-border px-3 text-sm font-normal text-ink outline-none focus:border-accent"
                 placeholder="https://… or /images/cover.jpg"
@@ -710,6 +751,18 @@ function ArticleEditor() {
                 placeholder="Describe the image"
               />
             </label>
+            {form.coverImageUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  updateCoverImageUrl("");
+                  updateField("coverImageAlt", "");
+                }}
+                className="mt-4 text-xs font-semibold text-accent underline underline-offset-4"
+              >
+                Remove cover image
+              </button>
+            )}
           </section>
 
           <section className="border border-border bg-white p-5">

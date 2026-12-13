@@ -41,6 +41,12 @@ const articleSchema = new mongoose.Schema(
       select: false,
     },
 
+    cloudinaryPublicIds: {
+      type: [String],
+      default: [],
+      select: false,
+    },
+
     // One article belongs to one category
     category: {
       type: mongoose.Schema.Types.ObjectId,
@@ -120,6 +126,7 @@ const articleSchema = new mongoose.Schema(
 articleSchema.index({ status: 1, publishedAt: -1 });
 articleSchema.index({ category: 1, status: 1 });
 articleSchema.index({ title: "text", excerpt: "text" });
+articleSchema.index({ cloudinaryPublicIds: 1 });
 
 const Article = mongoose.model("Article", articleSchema);
 

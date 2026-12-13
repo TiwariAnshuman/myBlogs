@@ -13,6 +13,9 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import tagRoutes from "./routes/tagRoutes.js";
 import articleRoutes from "./routes/articleRoutes.js";
 import adminArticleRoutes from "./routes/adminArticleRoutes.js";
+import adminUploadRoutes from "./routes/adminUploadRoutes.js";
+import publicSettingsRoutes from "./routes/publicSettingsRoutes.js";
+import adminSettingsRoutes from "./routes/settingsRoutes.js";
 import errorMiddleware, {
   notFoundMiddleware,
 } from "./middleware/errorMiddleware.js";
@@ -47,6 +50,9 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/tags", tagRoutes);
 app.use("/api/articles", articleRoutes);
 app.use("/api/admin/articles", adminArticleRoutes);
+app.use("/api/admin/upload", adminUploadRoutes);
+app.use("/api/settings", publicSettingsRoutes);
+app.use("/api/admin/settings", adminSettingsRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
