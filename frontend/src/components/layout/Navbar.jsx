@@ -5,10 +5,13 @@ import { Menu, X } from "lucide-react";
 
 import SiteLogo from "./SiteLogo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
+import { useReaderAuth } from "../../context/useReaderAuth.js";
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isReaderMenuOpen, setIsReaderMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { user, status, logout } = useReaderAuth();
   const navItems = [
     { name: "Home", path: "/" },
     { name: "Articles", path: "/articles" },
@@ -75,6 +78,68 @@ function Navbar() {
         </div>
 
         <ThemeToggle />
+
+        {status === "authenticated" && user ? (
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Reader account menu"
+              aria-expanded={isReaderMenuOpen}
+              onClick={() => setIsReaderMenuOpen((open) => !open)}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-3 text-sm text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt=""
+                  className="h-7 w-7 rounded-full object-cover"
+                />
+              ) : (
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-soft font-serif text-sm text-accent">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+              )}
+              <span className="hidden sm:inline">{user.name}</span>
+            </button>
+
+            {isReaderMenuOpen && (
+              <div className="absolute right-0 top-full z-50 mt-2 w-44 rounded border border-border bg-surface p-1 shadow-lg">
+                <Link
+                  to="/profile"
+                  onClick={() => setIsReaderMenuOpen(false)}
+                  className="block rounded px-3 py-2 text-sm text-ink hover:bg-hover"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsReaderMenuOpen(false);
+                    void logout();
+                  }}
+                  className="block w-full rounded px-3 py-2 text-left text-sm text-ink hover:bg-hover"
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Link
+              to="/login"
+              className="text-sm text-muted transition-colors hover:text-ink"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/register"
+              className="rounded-full bg-button px-4 py-2 text-sm font-semibold text-buttonText transition-colors hover:bg-accent"
+            >
+              Register
+            </Link>
+          </div>
+        )}
 
         <button
           type="button"

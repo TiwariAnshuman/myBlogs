@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import ArticleCard from "../components/ui/ArticleCard";
 import ApiStatus from "../components/ui/ApiStatus";
 import { getApiErrorMessage, getArticles, getCategories } from "../api";
+import { useSeo } from "../hooks/useSeo.js";
 
 function CategoryPage() {
   const { category } = useParams();
@@ -91,6 +92,16 @@ function CategoryPage() {
 
   const requestMatches = requestState.slug === categorySlug;
   const loading = !requestMatches || requestState.loading;
+  const categoryData = requestMatches ? requestState.category : null;
+
+  useSeo({
+    title: categoryData?.name ? `${categoryData.name} articles` : "Category",
+    description: categoryData?.name
+      ? `Articles filed under ${categoryData.name}.`
+      : "Browse articles by category.",
+    canonical: `${window.location.origin}/category/${categorySlug}`,
+    noindex: requestState.notFound,
+  });
 
   function retryRequest() {
     setRequestState({

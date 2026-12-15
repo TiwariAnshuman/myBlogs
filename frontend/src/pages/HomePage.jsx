@@ -6,6 +6,7 @@ import LatestArticles from "../components/home/LatestArticles";
 import CategorySection from "../components/home/CategorySection";
 import ApiStatus from "../components/ui/ApiStatus";
 import { getApiErrorMessage, getArticles } from "../api";
+import { useSeo } from "../hooks/useSeo.js";
 
 function HomePage() {
   const [articleState, setArticleState] = useState({
@@ -14,6 +15,14 @@ function HomePage() {
     error: null,
   });
   const [retryCount, setRetryCount] = useState(0);
+
+  useSeo({
+    title: "Ideas, technology & things I'm learning",
+    description:
+      "A personal blog exploring technology, sharing what I learn, and documenting interesting ideas.",
+    canonical: `${window.location.origin}/`,
+    type: "website",
+  });
 
   useEffect(() => {
     let active = true;

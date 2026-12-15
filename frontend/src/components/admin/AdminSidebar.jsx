@@ -4,6 +4,7 @@ import {
   FileText,
   FolderOpen,
   Image as ImageIcon,
+  MessageSquare,
   LayoutDashboard,
   LogOut,
   PenLine,
@@ -22,6 +23,7 @@ const navigationItems = [
   { label: "Categories", to: "/admin/categories", icon: FolderOpen, end: true },
   { label: "Tags", to: "/admin/tags", icon: Tags, end: true },
   { label: "Images", to: "/admin/images", icon: ImageIcon, end: true },
+  { label: "Comments", to: "/admin/comments", icon: MessageSquare, end: true },
 ];
 
 function SidebarContent({

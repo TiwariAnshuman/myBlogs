@@ -86,7 +86,30 @@ export function getAuthCookieOptions() {
   };
 }
 
+export function getReaderJwtConfig() {
+  const secret = process.env.READER_JWT_SECRET;
+  const expiresIn = process.env.READER_JWT_EXPIRES_IN || "7d";
+  const cookieName = process.env.READER_COOKIE_NAME || "reader_token";
+
+  if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
+    throw new Error("READER_JWT_SECRET must contain at least 32 bytes.");
+  }
+
+  if (!/^[A-Za-z0-9_-]+$/.test(cookieName)) {
+    throw new Error("READER_COOKIE_NAME contains unsupported characters.");
+  }
+
+  const parsed = parseJwtLifetime(expiresIn);
+
+  return {
+    secret,
+    cookieName,
+    ...parsed,
+  };
+}
+
 export function validateAuthConfig() {
   getJwtConfig();
+  getReaderJwtConfig();
   getAuthCookieOptions();
 }

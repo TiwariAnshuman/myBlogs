@@ -9,8 +9,11 @@ import CategoryBadge from "../components/ui/CategoryBadge";
 import ArticleMeta from "../components/ui/ArticleMeta";
 import ApiStatus from "../components/ui/ApiStatus";
 import ArticleContent from "../components/article/ArticleContent";
+import ArticleLikeButton from "../components/ui/ArticleLikeButton";
+import CommentsSection from "../components/comments/CommentsSection";
 import { isSafeContentUrl } from "../utils/isSafeContentUrl.js";
 import { getApiErrorMessage, getArticleBySlug, getArticles } from "../api";
+import { useSeo } from "../hooks/useSeo.js";
 import useScrollReveal from "../hooks/useScrollReveal";
 
 function ArticleDetail() {
@@ -36,6 +39,41 @@ function ArticleDetail() {
   const requestMatches = requestState.slug === slug;
   const loading = !requestMatches || requestState.loading;
   const article = requestMatches ? requestState.article : null;
+
+  useSeo({
+    title: article?.title,
+    description: article?.excerpt || article?.seo?.description,
+    canonical: `${window.location.origin}/articles/${article?.slug || slug}`,
+    image: isSafeContentUrl(article?.coverImage?.url)
+      ? article.coverImage.url
+      : undefined,
+    type: "article",
+    jsonLd: article
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: article.title,
+          description: article.excerpt,
+          image: isSafeContentUrl(article.coverImage?.url)
+            ? article.coverImage.url
+            : undefined,
+          datePublished: article.publishedAt || article.createdAt,
+          dateModified: article.updatedAt,
+          author: {
+            "@type": "Person",
+            name: "Anshuman Tiwari",
+          },
+          publisher: {
+            "@type": "Person",
+            name: "Anshuman Tiwari",
+          },
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": `${window.location.origin}/articles/${article.slug}`,
+          },
+        }
+      : undefined,
+  });
   const articleId = article?._id;
 
   useScrollReveal(pageRef, articleId);
@@ -223,6 +261,7 @@ function ArticleDetail() {
     readingProgress.slug === slug ? readingProgress.value : 0;
   const relatedArticles = requestState.relatedArticles;
 
+
   return (
     <>
       <div
@@ -340,6 +379,16 @@ function ArticleDetail() {
             </Link>
           </div>
         </article>
+
+        <div className="mx-auto max-w-3xl px-6 pb-12">
+          <div className="flex items-center gap-4 border-t border-border pt-6">
+            <ArticleLikeButton
+              articleId={article._id}
+              returnTo={`/articles/${article.slug}`}
+            />
+          </div>
+          <CommentsSection articleId={article._id} articleSlug={article.slug} />
+        </div>
 
         {(relatedArticles.length > 0 || requestState.relatedError) && (
           <section className="border-t border-border">

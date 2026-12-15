@@ -11,6 +11,7 @@ import {
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import ReaderProtectedRoute from "./components/auth/ReaderProtectedRoute";
 import AdminLayout from "./components/admin/AdminLayout";
 import Login from "./pages/admin/Login";
 import Dashboard from "./pages/admin/Dashboard";
@@ -30,6 +31,10 @@ const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 const ArticleEditor = lazy(() => import("./pages/admin/ArticleEditor.jsx"));
 const ArticlePreview = lazy(() => import("./pages/admin/ArticlePreview.jsx"));
 const AdminImages = lazy(() => import("./pages/admin/Images.jsx"));
+const AdminComments = lazy(() => import("./pages/admin/AdminComments.jsx"));
+const RegisterPage = lazy(() => import("./pages/auth/Register.jsx"));
+const ReaderLoginPage = lazy(() => import("./pages/auth/Login.jsx"));
+const ProfilePage = lazy(() => import("./pages/Profile.jsx"));
 
 function PageFallback({ message = "Loading page..." }) {
   return (
@@ -98,6 +103,16 @@ function App() {
             <Route path="/404" element={<LazyPage Page={NotFoundPage} />} />
             <Route path="*" element={<LazyPage Page={NotFoundPage} />} />
           </Route>
+          <Route path="/register" element={<LazyPage Page={RegisterPage} />} />
+          <Route path="/login" element={<LazyPage Page={ReaderLoginPage} />} />
+          <Route
+            path="/profile"
+            element={
+              <ReaderProtectedRoute>
+                <LazyPage Page={ProfilePage} />
+              </ReaderProtectedRoute>
+            }
+          />
           <Route path="/admin/login" element={<Login />} />
           <Route
             path="/admin"
@@ -147,6 +162,10 @@ function App() {
             <Route
               path="images"
               element={<LazyPage Page={AdminImages} />}
+            />
+            <Route
+              path="comments"
+              element={<LazyPage Page={AdminComments} />}
             />
             <Route
               path="*"

@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { aboutContent } from "../data/aboutContent";
 import { useSiteSettings } from "../context/useSiteSettings.js";
 import SocialLinks from "../components/about/SocialLinks.jsx";
+import { useSeo } from "../hooks/useSeo.js";
 
 function AboutPage() {
   const pageRef = useRef(null);
@@ -20,6 +21,16 @@ function AboutPage() {
   const showAdditionalImage =
     Boolean(additionalImageUrl) &&
     additionalImageFailedUrl !== additionalImageUrl;
+
+  useSeo({
+    title: "About",
+    description:
+      aboutContent?.intro ||
+      "About Anshuman Tiwari and the myBlogs project.",
+    canonical: `${window.location.origin}/about`,
+    image: profileImageUrl || undefined,
+    type: "profile",
+  });
 
   useEffect(() => {
     if (reduceMotion || !pageRef.current) {

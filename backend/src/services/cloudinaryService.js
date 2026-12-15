@@ -8,6 +8,7 @@ export const IMAGE_FOLDERS = Object.freeze([
   "about",
   "branding",
   "content",
+  "avatars",
 ]);
 
 const imageFolders = {
@@ -15,6 +16,7 @@ const imageFolders = {
   about: "myblogs/about",
   branding: "myblogs/branding",
   content: "myblogs/content",
+  avatars: "myblogs/avatars",
 };
 
 const supportedImageTypes = new Set([
