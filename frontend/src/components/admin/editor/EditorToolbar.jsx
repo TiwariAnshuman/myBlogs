@@ -338,7 +338,7 @@ function EditorToolbar({ editor }) {
             </button>
             <button
               type="submit"
-              className="h-10 bg-ink px-4 text-xs font-semibold text-white hover:bg-accent"
+              className="h-10 bg-button px-4 text-xs font-semibold text-buttonText hover:bg-accent"
             >
               {dialog === "link" ? "Apply link" : "Insert image"}
             </button>

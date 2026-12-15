@@ -25,6 +25,9 @@ export default {
         successBorder: "rgb(var(--color-success-border) / <alpha-value>)",
         dangerBg: "rgb(var(--color-danger-bg) / <alpha-value>)",
         dangerBorder: "rgb(var(--color-danger-border) / <alpha-value>)",
+        button: "rgb(var(--color-button) / <alpha-value>)",
+        buttonText: "rgb(var(--color-button-text) / <alpha-value>)",
+        overlay: "rgb(var(--color-overlay) / <alpha-value>)",
       },
 
       fontFamily: {

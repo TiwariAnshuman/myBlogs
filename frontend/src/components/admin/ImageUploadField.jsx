@@ -150,7 +150,7 @@ function ImageUploadField({
           type="button"
           onClick={handleUpload}
           disabled={!file || uploading}
-          className="inline-flex min-h-11 items-center gap-2 bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-2 bg-button px-4 py-2.5 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           {uploading ? (
             <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />

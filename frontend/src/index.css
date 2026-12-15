@@ -21,6 +21,9 @@
   --color-danger-bg: 251 242 238;
   --color-danger-border: 217 182 169;
   --color-placeholder: 166 160 152;
+  --color-button: 32 32 32;
+  --color-button-text: 255 255 255;
+  --color-overlay: 24 22 20;
 
   font-family: "DM Sans", sans-serif;
   color: rgb(var(--color-ink));
@@ -52,8 +55,33 @@
   --color-danger-bg: 48 36 32;
   --color-danger-border: 84 66 60;
   --color-placeholder: 150 145 140;
+  --color-button: 72 66 60;
+  --color-button-text: 250 245 238;
+  --color-overlay: 0 0 0;
 
   color-scheme: dark;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease,
+    outline-color 0.35s ease,
+    box-shadow 0.35s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
 }
 
 * {

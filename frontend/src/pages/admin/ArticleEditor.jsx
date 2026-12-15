@@ -431,7 +431,7 @@ function ArticleEditor() {
         <button
           type="button"
           onClick={() => setRetryCount((count) => count + 1)}
-          className="mt-5 bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent"
+          className="mt-5 bg-button px-4 py-2.5 text-sm font-semibold text-buttonText hover:bg-accent"
         >
           Try again
         </button>
@@ -485,7 +485,7 @@ function ArticleEditor() {
                 type="button"
                 onClick={() => saveArticle("published")}
                 disabled={Boolean(savingStatus)}
-                className="inline-flex h-10 items-center gap-2 bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-accent disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 bg-button px-4 text-xs font-semibold text-buttonText transition-colors hover:bg-accent disabled:opacity-50"
               >
                 {savingStatus === "published" ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -514,7 +514,7 @@ function ArticleEditor() {
                 type="button"
                 onClick={() => saveArticle("published")}
                 disabled={Boolean(savingStatus)}
-                className="inline-flex h-10 items-center gap-2 bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-accent disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 bg-button px-4 text-xs font-semibold text-buttonText transition-colors hover:bg-accent disabled:opacity-50"
               >
                 {savingStatus === "published" ? (
                   <LoaderCircle size={15} className="animate-spin" />
@@ -821,7 +821,7 @@ function ArticleEditor() {
               saveArticle(form.status === "published" ? "published" : "draft")
             }
             disabled={Boolean(savingStatus)}
-            className="inline-flex h-10 items-center gap-2 bg-ink px-4 text-xs font-semibold text-white hover:bg-accent disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 bg-button px-4 text-xs font-semibold text-buttonText hover:bg-accent disabled:opacity-50"
           >
             {savingStatus ? (
               <LoaderCircle size={15} className="animate-spin" />

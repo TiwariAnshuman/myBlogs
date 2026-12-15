@@ -45,7 +45,21 @@ export function ThemeProvider({ children }) {
   const resolvedTheme = resolveTheme(preference, systemTheme);
 
   useEffect(() => {
+    const root = document.documentElement;
+    const currentTheme = root.getAttribute("data-theme");
+
+    if (currentTheme === resolvedTheme) {
+      return undefined;
+    }
+
+    root.classList.add("theme-transition");
     applyThemeToDocument(resolvedTheme);
+
+    const timeout = window.setTimeout(() => {
+      root.classList.remove("theme-transition");
+    }, 400);
+
+    return () => window.clearTimeout(timeout);
   }, [resolvedTheme]);
 
   const updatePreference = useCallback((next) => {

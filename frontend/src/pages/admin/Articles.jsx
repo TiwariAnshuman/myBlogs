@@ -646,7 +646,7 @@ function AdminArticles() {
         </div>
         <Link
           to="/admin/articles/new"
-          className="inline-flex w-fit items-center gap-2 bg-ink px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex w-fit items-center gap-2 bg-button px-5 py-3 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Plus size={17} aria-hidden="true" />
           New article
@@ -856,7 +856,7 @@ function AdminArticles() {
 
       {pendingDelete && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/45 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/45 p-4"
           onMouseDown={(event) => {
             if (
               event.target === event.currentTarget &&
@@ -908,7 +908,7 @@ function AdminArticles() {
                 type="button"
                 onClick={handleDelete}
                 disabled={Boolean(actionState)}
-                className="inline-flex h-11 items-center justify-center gap-2 bg-accent px-4 text-sm font-semibold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-11 items-center justify-center gap-2 bg-accent px-4 text-sm font-semibold text-buttonText transition-colors hover:bg-button disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Trash2 size={15} aria-hidden="true" />
                 {actionState?.type === "delete"

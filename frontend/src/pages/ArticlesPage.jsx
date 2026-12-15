@@ -166,7 +166,7 @@ function ArticlesPage() {
         <div className="flex gap-3">
           <button
             type="submit"
-            className="min-h-11 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-full bg-button px-5 py-3 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Search
           </button>

@@ -127,7 +127,7 @@ function Dashboard() {
           </p>
           <Link
             to="/admin/articles/new"
-            className="mt-6 inline-flex items-center gap-3 bg-ink px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-6 inline-flex items-center gap-3 bg-button px-5 py-3.5 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <PenLine size={16} aria-hidden="true" />
             Write new article

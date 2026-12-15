@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { ChevronDown, Moon, Sun } from "lucide-react";
 
 import { useTheme } from "../../context/useTheme.js";
 
@@ -29,35 +29,49 @@ function ThemeToggle() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
+  function handleToggleClick() {
+    setPreference(resolvedTheme === "dark" ? "light" : "dark");
+  }
+
   function handleSelect(value) {
     setPreference(value);
     setIsOpen(false);
   }
 
-  function renderTriggerIcon() {
-    if (resolvedTheme === "dark") {
-      return <Moon size={18} aria-hidden="true" />;
-    }
-
-    if (preference === "system") {
-      return <Monitor size={18} aria-hidden="true" />;
-    }
-
-    return <Sun size={18} aria-hidden="true" />;
-  }
-
   return (
     <div className="relative" ref={containerRef}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        aria-label="Toggle theme"
-        onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        {renderTriggerIcon()}
-      </button>
+      <div className="inline-flex items-center rounded-full border border-border text-ink transition-colors hover:border-accent">
+        <button
+          type="button"
+          aria-label={
+            resolvedTheme === "dark"
+              ? "Switch to light mode"
+              : "Switch to dark mode"
+          }
+          aria-pressed={resolvedTheme === "dark"}
+          onClick={handleToggleClick}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-l-full transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {resolvedTheme === "dark" ? (
+            <Moon size={18} aria-hidden="true" />
+          ) : (
+            <Sun size={18} aria-hidden="true" />
+          )}
+        </button>
+
+        <span className="h-6 w-px bg-border" aria-hidden="true" />
+
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-label="Choose theme"
+          onClick={() => setIsOpen((open) => !open)}
+          className="inline-flex h-11 w-8 items-center justify-center rounded-r-full transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </div>
 
       {isOpen && (
         <div

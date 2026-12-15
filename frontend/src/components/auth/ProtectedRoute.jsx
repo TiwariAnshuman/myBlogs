@@ -36,7 +36,7 @@ function ProtectedRoute({ children }) {
           <button
             type="button"
             onClick={() => void checkSession()}
-            className="mt-7 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-7 rounded-full bg-button px-6 py-3 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Try again
           </button>

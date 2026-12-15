@@ -103,7 +103,7 @@ function TaxonomyForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="inline-flex h-10 items-center gap-2 bg-ink px-4 text-xs font-semibold text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 bg-button px-4 text-xs font-semibold text-buttonText hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? (
             <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
@@ -358,7 +358,7 @@ function TaxonomyManager({
           <button
             type="button"
             onClick={startCreate}
-            className="inline-flex h-10 items-center gap-2 bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-accent"
+            className="inline-flex h-10 items-center gap-2 bg-button px-4 text-xs font-semibold text-buttonText transition-colors hover:bg-accent"
           >
             <Plus size={16} aria-hidden="true" />
             Add {kind}

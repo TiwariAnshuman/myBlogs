@@ -158,7 +158,7 @@ function AdminSidebar({ isMobileOpen, onMobileClose }) {
             type="button"
             aria-label="Close admin navigation"
             onClick={onMobileClose}
-            className="absolute inset-0 bg-ink/35"
+            className="absolute inset-0 bg-overlay/35"
           />
           <aside
             role="dialog"

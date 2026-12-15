@@ -220,7 +220,7 @@ function Login() {
             <button
               type="submit"
               disabled={isSubmitting || status === "checking"}
-              className="group inline-flex w-full items-center justify-center gap-3 bg-ink px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="group inline-flex w-full items-center justify-center gap-3 bg-button px-6 py-4 text-sm font-semibold text-buttonText transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting
                 ? "Signing in…"

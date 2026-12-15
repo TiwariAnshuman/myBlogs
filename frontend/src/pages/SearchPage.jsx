@@ -140,7 +140,7 @@ function SearchPage() {
         <div className="flex gap-3">
           <button
             type="submit"
-            className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-accent"
+            className="rounded-full bg-button px-6 py-3 text-sm font-semibold text-buttonText transition hover:bg-accent"
           >
             Search
           </button>

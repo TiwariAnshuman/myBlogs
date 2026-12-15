@@ -67,7 +67,7 @@ function Pagination({ page, totalPages, onPageChange, ariaLabel }) {
             transition={{ duration: 0.15 }}
             className={`h-10 w-10 rounded-full border text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               item.value === page
-                ? "border-accent bg-accent text-white"
+                ? "border-accent bg-accent text-buttonText"
                 : "border-border text-ink hover:border-ink"
             }`}
           >
